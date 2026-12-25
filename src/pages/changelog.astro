@@ -4,22 +4,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const logs = [
   {
     date: 'Dec 2026',
-    version: 'v2.0',
-    title: '全新架构重构：从 Hexo 升级为 Astro 极简编辑风个人网站',
+    version: 'v2.1',
+    title: 'V2.0 深度优化：定位聚焦、真实项目展示、无障碍对比度与构建校验',
     items: [
-      '深度参考 jeffsu.org 设计系统，全面重构为暖米白侧边栏 + 660px 高可读正文 + 三栏专栏/文章阅读布局。',
-      '确立四条核心专栏主线：AI & Agents、Workflows、Learning OS、Python & Dev，以及三大公开系统页。',
-      '新增 Light / Dark / Auto 三态主题切换、全站 ⌘K 实时搜索、Weekly Notes 分类筛选、代码一键复制与 RSS 订阅。',
-      '切换为 GitHub Actions 自动构建部署到 cheng-dev.loc.cc，写完 Markdown 推送即上线。',
+      '重构首页首屏与叙事主线，聚焦 EDA 产品验证与 Engineering Reliable AI Agents，引入 Agent Evaluation Harness、x2doc、Project Lab 三个真实公开项目。',
+      '逐篇整改 Markdown 文章，清除未经实验验证的量化断言，补齐工程实践八段结构与相关项目/文章自动关联。',
+      '升级色彩对比度至 WCAG AA 4.5:1+，正文升级为 740px / 18px / 1.85 行高、可折叠目录与移动端防溢出表格。',
+      '新增 /atom.xml 兼容 Feed、历史 URL 跳转（含 /2024/Give yourself time to Python）、本地 OG 分享图、全文中文搜索与自动化构建检查脚本。',
+      '移除外部字体阻塞，改用零延迟系统字体栈，优化国内访问速度与布局稳定性。',
     ],
   },
   {
-    date: 'Q4 2026',
-    version: 'System',
-    title: 'Personal Learning OS 成型与原则库 v2.0',
+    date: 'Dec 2026',
+    version: 'v2.0',
+    title: '架构迁移：从 Hexo 升级为 Astro + Tailwind 极简编辑风个人网站',
     items: [
-      '跑通从 X 收藏自动抓取 → Notion 资料库/知识库建卡 → GitHub 同步归档的端到端个人学习闭环。',
-      '沉淀「五步工程工作流（问题 → 数据 → 分类 → 报告 → 模板）」与 10 条核心工程原则。',
+      '参考 jeffsu.org 的编辑式双栏/三栏布局，迁移至 Astro 5 静态构建与 GitHub Actions 自动部署。',
+      '确立 AI & Agents、Workflows、Learning Systems、Python & Dev 四大主题与 Guides 系统指南。',
     ],
   },
   {
@@ -27,8 +28,8 @@ const logs = [
     version: 'v1.0',
     title: '博客起步：The Journey of PyGuru 上线',
     items: [
-      '使用 Hexo + Ayer 主题搭建首版个人技术博客，写下 Python 第一课与 Markdown 语法笔记。',
-      '绑定自定义域名 cheng-dev.loc.cc，开启公开技术记录之旅。',
+      '使用 Hexo + Ayer 主题发布首版个人博客，写下 Python 第一课与 Markdown 写作笔记。',
+      '绑定自定义域名 cheng-dev.loc.cc。',
     ],
   },
 ];
@@ -37,25 +38,25 @@ const logs = [
 <BaseLayout
   activeNav="changelog"
   title="Changelog"
-  description="cheng-dev.loc.cc 站点与个人系统的演进更新日志。"
+  description="cheng-dev.loc.cc 站点架构、内容与工程自动化的演进记录。"
 >
   <div class="editorial-prose">
     <h1>Changelog</h1>
-    <p>记录这个个人网站、工作流系统与公开写作方向的关键演进节点。</p>
+    <p>记录这个个人网站与公开系统的主要演进节点。</p>
   </div>
 
   <div class="mt-8 space-y-8">
     {logs.map((entry) => (
       <section class="relative pl-6 border-l border-[var(--border-warm)]">
-        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-[var(--accent-brand)]" aria-hidden="true"></span>
         <div class="flex items-center gap-2.5 mb-1">
           <span class="font-mono-meta text-[12px] text-[var(--text-muted)]">{entry.date}</span>
-          <span class="font-mono-meta text-[11px] px-2 py-0.5 rounded-[4px] bg-[var(--surface-cream)] border border-[var(--border-warm)] text-[var(--accent)] font-medium">
+          <span class="font-mono-meta text-[11px] px-2 py-0.5 rounded-[4px] bg-[var(--bg-warm-subtle)] border border-[var(--border-warm)] text-[var(--accent)] font-semibold">
             {entry.version}
           </span>
         </div>
-        <h2 class="text-[19px] font-bold text-[var(--text-heading)] m-0 mb-2.5">{entry.title}</h2>
-        <ul class="m-0 pl-5 space-y-1.5 text-[15.5px] leading-[1.7] text-[var(--text-primary)] list-disc">
+        <h2 class="text-[18.5px] font-bold text-[var(--text-heading)] m-0 mb-2.5">{entry.title}</h2>
+        <ul class="m-0 pl-5 space-y-1.5 text-[15.5px] leading-[1.75] text-[var(--text-primary)] list-disc">
           {entry.items.map((item) => (
             <li>{item}</li>
           ))}

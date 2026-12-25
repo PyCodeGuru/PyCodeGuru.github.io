@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cheng-dev.loc.cc/sitemap-index.xml

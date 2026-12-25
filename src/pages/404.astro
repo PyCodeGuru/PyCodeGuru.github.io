@@ -2,12 +2,40 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout activeNav="" title="404 — Page Not Found" hideFooter={false}>
-  <div class="py-20 text-center">
-    <h1 class="text-[64px] font-bold text-[var(--text-heading)] leading-none m-0">404</h1>
-    <p class="mt-4 mb-8 text-[18px] text-[var(--text-primary)]">
-      你访问的页面已经搬家，或者暂时还不存在。
+<BaseLayout activeNav="" title="404 — Page Not Found" description="页面不存在或已迁移。">
+  <div class="py-16 text-center">
+    <p class="font-mono-meta text-[12px] tracking-[0.12em] uppercase text-[var(--text-muted)] m-0 mb-2">
+      ERROR 404
     </p>
-    <a href="/" class="btn-orange">Go back home</a>
+    <h1 class="text-[48px] sm:text-[60px] font-bold text-[var(--text-heading)] leading-none m-0">
+      Page Not Found
+    </h1>
+    <p class="mt-4 mb-8 text-[17px] leading-[1.75] text-[var(--text-primary)] max-w-[460px] mx-auto">
+      你访问的地址可能已迁移，或暂时不存在。你可以返回首页，或按 <code>⌘K</code> 搜索全站内容。
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a href="/" class="btn-orange">返回首页</a>
+      <a href="/weekly/" class="btn-outline-charcoal">查看全部文章</a>
+    </div>
   </div>
+
+  <!-- Client-side fallback redirect for edge-case legacy encoded URLs -->
+  <script is:inline>
+    (function () {
+      const path = decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
+      const legacyMap = {
+        '/2024/Give yourself time to Python': '/about/',
+        '/2024/09/27/Python第一课': '/posts/python-first-lesson-roadmap/',
+        '/2024/09/24/十分钟学会Markdown语法': '/posts/markdown-technical-writing-guide/',
+        '/2024/09/24/我的第一篇博客': '/about/',
+        '/2024/09/24/hello-world': '/changelog/',
+        '/archives': '/weekly/',
+        '/archives/2024': '/weekly/',
+        '/archives/2024/09': '/weekly/',
+      };
+      if (legacyMap[path]) {
+        window.location.replace(legacyMap[path]);
+      }
+    })();
+  </script>
 </BaseLayout>

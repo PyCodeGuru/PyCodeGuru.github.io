@@ -1,52 +1,63 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../data/site';
+import { FEATURED_PROJECTS, SITE } from '../data/site';
 ---
 
 <BaseLayout
   activeNav="about"
   title="About Me"
-  description="关于 Cheng（PyCodeGuru）：AI 增强型产品验证与工作流架构工程师的长期主线与写作初衷。"
+  description="关于 Cheng（PyCodeGuru）：EDA 产品验证工程师，聚焦 Engineering Reliable AI Agents、工程自动化与个人智能学习系统。"
 >
   <div class="editorial-prose">
     <h1>About Me</h1>
 
     <p>
-      你好，我是 <strong>Cheng</strong>（在 GitHub 上你也会看到我用 <code>PyCodeGuru</code>）。
+      你好，我是 <strong>Cheng</strong>（GitHub 账号 <code>PyCodeGuru</code>），一名从事
+      <strong>EDA（电子设计自动化）产品验证</strong> 工作的工程师。
     </p>
 
     <p>
-      我的日常工作处在<strong>芯片/半导体工程验证</strong>与 <strong>AI 工作流自动化</strong>的交汇处。长期面对高度复杂的验证场景让我逐渐形成了一种职业执念：任何需要反复做两次以上的分析、排查或汇报，都值得被拆解成清晰的结构化流程，并用 Python 和 AI Agent 把它变成可复用、可验证的系统。
+      芯片与 EDA 验证教会我最核心的一件事是：<strong>不能仅凭一句「看起来没问题」就签核放行，必须有可复现的用例、可检查的证据链和可对比的基线回归。</strong>
     </p>
 
-    <h2>我正在专注的三条长期主线</h2>
+    <p>
+      我目前的长期技术方向是 <strong>Engineering Reliable AI Agents</strong>——把工程验证领域的这套确定性思维，迁移到 AI Agent 评测、工作流自动化与可靠 Python 工程中。
+    </p>
+
+    <h2>我正在持续推进的三条主线</h2>
     <ol>
       <li>
-        <strong>AI 时代的产品验证与 Agent 工程</strong>：探索如何把 AI Agent、自动化测试、可观测性与确定性护栏结合进真实工程交付，让 AI 不只是「能聊天」，而是真正可靠、可评测。
+        <strong>AI Agent Evaluation 与确定性护栏</strong>：构建不依赖猜测的轨迹校验与回归门禁，让 Agent 的声明与执行证据对齐。
       </li>
       <li>
-        <strong>结构化技术表达与双语影响力</strong>：把复杂的工程排查、架构权衡与工作流拆解，用清晰简洁的中英文沉淀下来，让结论和证据一目了然。
+        <strong>工程工作流自动化与可靠 Python 工具</strong>：把高频重复的调查与分析拆解为「问题 → 数据 → 分类 → 报告 → 模板」，并用测试与清晰退出码保障长期可维护性。
       </li>
       <li>
-        <strong>轻量化个人认知与学习系统</strong>：持续打磨我的 <a href="/systems/learning-os/">Personal Learning OS</a>，对抗信息过载，坚持「每次输入都要有可复用的最小产出」。
+        <strong>Personal Learning OS</strong>：将公开资料抓取、源码阅读与受控实验串成低摩擦闭环，让学习持续产出真正可用的代码与笔记。
       </li>
     </ol>
 
-    <h2>为什么重写这个网站？</h2>
-    <p>
-      2024 年我用 Hexo 搭起过第一版博客，但沉重的全屏封面、花哨特效和割裂的归档结构，反而让我越来越不想打开它写作。
-    </p>
-    <p>
-      在看到 <a href="https://www.jeffsu.org/" target="_blank" rel="noopener noreferrer">Jeff Su</a> 的个人网站后，我非常认同这种<strong>以内容清晰度、低阅读阻力与实用系统为核心</strong>的极简编辑风——固定温暖侧边栏、高可读性单栏正文、三栏专栏速览，以及一切为读者快速找到可用方法服务的结构。于是我在 2026 年底基于 Astro 彻底重构了这个站点。
-    </p>
+    <h2>公开开源项目</h2>
+    <ul>
+      {FEATURED_PROJECTS.map((project) => (
+        <li>
+          <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">{project.name}</a> — {project.tagline}
+          {project.demoUrl && (
+            <>（<a href={project.demoUrl} target="_blank" rel="noopener noreferrer">在线演示</a>）</>
+          )}
+        </li>
+      ))}
+    </ul>
 
-    <h2>接下来想在这里做什么</h2>
+    <h2>关于这个网站</h2>
     <p>
-      我不会把这里做成追逐每日热点的资讯站，而是把它当作一座<strong>公开生长的工程工作台</strong>：记录真实跑通的 AI 工作流、开源小工具、验证过的个人原则，以及可以直接复制使用的模板。
+      2024 年我用 Hexo 搭过第一版博客；2026 年底我基于 Astro 重新设计了整个站点，设计上参考了
+      <a href="https://www.jeffsu.org/" target="_blank" rel="noopener noreferrer">Jeff Su</a> 的极简编辑排版与
+      <a href="https://github.com/steipete" target="_blank" rel="noopener noreferrer">steipete</a> 的务实项目展示方式，克制装饰，专注高可读性与可验证内容。
     </p>
 
     <div class="mt-6 flex flex-wrap gap-3">
-      <a href="/weekly/" class="btn-orange">浏览 Weekly Notes</a>
+      <a href="/#projects" class="btn-orange">查看代表项目</a>
       <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="btn-outline-charcoal">访问 GitHub</a>
     </div>
   </div>

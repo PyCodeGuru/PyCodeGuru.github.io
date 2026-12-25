@@ -1,14 +1,16 @@
 <div
   id="search-modal"
-  class="fixed inset-0 z-50 hidden items-start justify-center pt-[12vh] px-4 bg-black/45 backdrop-blur-[2px]"
+  class="fixed inset-0 z-50 hidden items-start justify-center pt-[10vh] px-4 bg-black/50"
   role="dialog"
   aria-modal="true"
-  aria-label="Search site"
+  aria-labelledby="search-modal-title"
 >
   <div
-    class="w-full max-w-[580px] rounded-[10px] bg-[var(--bg-page)] border border-[var(--border-warm)] shadow-2xl overflow-hidden"
+    class="w-full max-w-[600px] rounded-[8px] bg-[var(--bg-page)] border border-[var(--border-warm)] shadow-2xl overflow-hidden"
     id="search-dialog-box"
   >
+    <h2 id="search-modal-title" class="sr-only">搜索全站文章与页面</h2>
+
     <!-- Input row -->
     <div class="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-warm)]">
       <svg class="w-4 h-4 text-[var(--text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -17,24 +19,37 @@
       </svg>
       <input
         id="search-input"
-        type="text"
-        placeholder="搜索文章、工作流、原则或模板..."
+        type="search"
+        placeholder="搜索中文正文、英文关键字或标签（如 OTel、pytest、评测）..."
         autocomplete="off"
+        aria-label="搜索关键词"
         class="flex-1 bg-transparent border-0 outline-none text-[15px] text-[var(--text-heading)] placeholder:text-[var(--text-muted)]"
       />
-      <kbd class="px-1.5 py-0.5 text-[11px] font-medium rounded-[3px] bg-[var(--keycap-bg)] text-[var(--keycap-text)]">ESC</kbd>
+      <button
+        type="button"
+        id="search-close-btn"
+        aria-label="关闭搜索弹窗"
+        class="px-2 py-1 text-[11px] font-mono-meta font-medium rounded-[4px] bg-[var(--keycap-bg)] text-[var(--keycap-text)] hover:text-[var(--text-heading)] cursor-pointer"
+      >
+        ESC
+      </button>
     </div>
 
     <!-- Results list -->
-    <div id="search-results" class="max-h-[380px] overflow-y-auto thin-scroll p-2 space-y-0.5">
+    <div
+      id="search-results"
+      role="listbox"
+      aria-live="polite"
+      class="max-h-[400px] overflow-y-auto thin-scroll p-2 space-y-0.5"
+    >
       <div class="px-3 py-8 text-center text-[14px] text-[var(--text-muted)]">
-        输入关键词快速检索全站文章与页面
+        输入关键词检索文章标题、中文正文、英文术语与项目页面
       </div>
     </div>
 
     <!-- Footer hint -->
-    <div class="px-4 py-2.5 border-t border-[var(--border-warm)] bg-[var(--surface-cream)] flex items-center justify-between text-[12px] text-[var(--text-muted)]">
-      <span>↑ ↓ 切换 · Enter 打开</span>
+    <div class="px-4 py-2.5 border-t border-[var(--border-warm)] bg-[var(--bg-sidebar)] flex items-center justify-between text-[12px] text-[var(--text-muted)]">
+      <span>↑ ↓ 选择 · Enter 打开 · Esc 关闭</span>
       <span class="font-mono-meta">cheng-dev.loc.cc</span>
     </div>
   </div>
@@ -43,36 +58,16 @@
 <script is:inline>
   (function () {
     const modal = document.getElementById('search-modal');
+    const dialogBox = document.getElementById('search-dialog-box');
     const input = document.getElementById('search-input');
+    const closeBtn = document.getElementById('search-close-btn');
     const resultsEl = document.getElementById('search-results');
-    if (!modal || !input || !resultsEl) return;
+    if (!modal || !dialogBox || !input || !closeBtn || !resultsEl) return;
 
     let items = [];
-    let loaded = false;
+    let state = 'idle'; // idle | loading | loaded | error
     let activeIdx = 0;
-
-    async function loadIndex() {
-      if (loaded) return;
-      try {
-        const res = await fetch('/search-index.json');
-        items = await res.json();
-        loaded = true;
-      } catch (e) {
-        items = [];
-      }
-    }
-
-    function openModal() {
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      loadIndex().then(() => render(input.value));
-      setTimeout(() => input.focus(), 20);
-    }
-
-    function closeModal() {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    let lastTriggerEl = null;
 
     function escapeHtml(str) {
       return String(str)
@@ -81,31 +76,114 @@
         .replace(/>/g, '&gt;');
     }
 
+    async function loadIndex(force) {
+      if (state === 'loaded' && !force) return;
+      state = 'loading';
+      resultsEl.innerHTML =
+        '<div class="px-3 py-8 text-center text-[14px] text-[var(--text-muted)]">正在加载搜索索引...</div>';
+      try {
+        const res = await fetch('/search-index.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        items = await res.json();
+        state = 'loaded';
+        render(input.value);
+      } catch (err) {
+        state = 'error';
+        resultsEl.innerHTML =
+          '<div class="px-4 py-8 text-center text-[14px] text-[var(--text-muted)]">' +
+          '<p class="m-0 mb-3">搜索索引加载失败，请检查网络连接后重试。</p>' +
+          '<button type="button" id="search-retry-btn" class="btn-outline-charcoal text-[13px]! py-1.5! px-3!">重新加载</button>' +
+          '</div>';
+        const retryBtn = document.getElementById('search-retry-btn');
+        if (retryBtn) retryBtn.addEventListener('click', () => loadIndex(true));
+      }
+    }
+
+    function openModal(trigger) {
+      lastTriggerEl = trigger || document.activeElement;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      loadIndex(false).then(() => {
+        if (state === 'loaded') render(input.value);
+      });
+      setTimeout(() => input.focus(), 20);
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+        lastTriggerEl.focus();
+      }
+      lastTriggerEl = null;
+    }
+
+    function scoreItem(item, tokens) {
+      const title = (item.title || '').toLowerCase();
+      const desc = (item.description || '').toLowerCase();
+      const cat = (item.category || '').toLowerCase();
+      const tags = (item.tags || []).join(' ').toLowerCase();
+      const body = (item.body || '').toLowerCase();
+
+      let score = 0;
+      for (const t of tokens) {
+        const inTitle = title.includes(t);
+        const inTags = tags.includes(t) || cat.includes(t);
+        const inDesc = desc.includes(t);
+        const inBody = body.includes(t);
+        if (!inTitle && !inTags && !inDesc && !inBody) return 0;
+        if (inTitle) score += 10;
+        if (inTags) score += 6;
+        if (inDesc) score += 4;
+        if (inBody) score += 2;
+      }
+      return score;
+    }
+
+    function getSnippet(item, query) {
+      const q = query.trim().toLowerCase();
+      if (!q || !item.body) return item.description || '';
+      const idx = item.body.toLowerCase().indexOf(q);
+      if (idx === -1) return item.description || '';
+      const start = Math.max(0, idx - 32);
+      const end = Math.min(item.body.length, idx + q.length + 68);
+      return (start > 0 ? '…' : '') + item.body.slice(start, end) + (end < item.body.length ? '…' : '');
+    }
+
     function render(query) {
+      if (state !== 'loaded') return;
       const q = (query || '').trim().toLowerCase();
-      const matched = q
-        ? items.filter(
-            (item) =>
-              item.title.toLowerCase().includes(q) ||
-              item.description.toLowerCase().includes(q) ||
-              item.category.toLowerCase().includes(q) ||
-              (item.tags || []).some((t) => t.toLowerCase().includes(q))
-          )
+      const tokens = q.split(/\s+/).filter(Boolean);
+
+      const matched = tokens.length
+        ? items
+            .map((item) => ({ item, score: scoreItem(item, tokens) }))
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map((x) => x.item)
+            .slice(0, 12)
         : items.slice(0, 8);
 
       activeIdx = 0;
 
       if (!matched.length) {
         resultsEl.innerHTML =
-          '<div class="px-3 py-8 text-center text-[14px] text-[var(--text-muted)]">没有找到匹配的内容，试试其他关键词</div>';
+          '<div class="px-4 py-8 text-center text-[14px] text-[var(--text-muted)]">' +
+          '未找到与「' + escapeHtml(query.trim()) + '」匹配的内容，可以换用更短的中文词或英文术语（如 Python、OTel、Agent）。' +
+          '</div>';
         return;
       }
 
       resultsEl.innerHTML = matched
-        .map(
-          (item, i) => `
+        .map((item, i) => {
+          const snippet = getSnippet(item, q);
+          return `
           <a
             href="${item.url}"
+            role="option"
+            aria-selected="${i === 0 ? 'true' : 'false'}"
             data-search-idx="${i}"
             class="search-result-item flex items-start justify-between gap-3 px-3 py-2.5 rounded-[6px] no-underline transition-colors ${
               i === 0 ? 'bg-[var(--surface-hover)]' : 'hover:bg-[var(--surface-hover)]'
@@ -113,12 +191,12 @@
           >
             <div class="min-w-0">
               <div class="text-[14px] font-semibold text-[var(--text-heading)] truncate">${escapeHtml(item.title)}</div>
-              <div class="text-[12px] text-[var(--text-muted)] line-clamp-1 mt-0.5">${escapeHtml(item.description)}</div>
+              <div class="text-[12.5px] text-[var(--text-muted)] line-clamp-1 mt-0.5">${escapeHtml(snippet)}</div>
             </div>
-            <span class="shrink-0 font-mono-meta text-[11px] px-2 py-0.5 rounded-[4px] bg-[var(--keycap-bg)] text-[var(--text-muted)]">${escapeHtml(item.category)}</span>
+            <span class="shrink-0 font-mono-meta text-[11px] px-2 py-0.5 rounded-[4px] bg-[var(--keycap-bg)] text-[var(--keycap-text)]">${escapeHtml(item.category)}</span>
           </a>
-        `
-        )
+        `;
+        })
         .join('');
     }
 
@@ -127,14 +205,18 @@
       if (!nodes.length) return;
       activeIdx = (nextIdx + nodes.length) % nodes.length;
       nodes.forEach((n, idx) => {
-        n.classList.toggle('bg-[var(--surface-hover)]', idx === activeIdx);
+        const isCurrent = idx === activeIdx;
+        n.classList.toggle('bg-[var(--surface-hover)]', isCurrent);
+        n.setAttribute('aria-selected', String(isCurrent));
       });
       nodes[activeIdx].scrollIntoView({ block: 'nearest' });
     }
 
     document.querySelectorAll('[data-open-search]').forEach((btn) => {
-      btn.addEventListener('click', openModal);
+      btn.addEventListener('click', () => openModal(btn));
     });
+
+    closeBtn.addEventListener('click', closeModal);
 
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
@@ -145,21 +227,36 @@
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (modal.classList.contains('hidden')) openModal();
+        if (modal.classList.contains('hidden')) openModal(document.activeElement);
         else closeModal();
         return;
       }
       if (modal.classList.contains('hidden')) return;
+
       if (e.key === 'Escape') {
         e.preventDefault();
         closeModal();
+      } else if (e.key === 'Tab') {
+        const focusables = dialogBox.querySelectorAll(
+          'input, button, a[href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         updateHighlight(activeIdx + 1);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         updateHighlight(activeIdx - 1);
-      } else if (e.key === 'Enter') {
+      } else if (e.key === 'Enter' && document.activeElement === input) {
         const active = resultsEl.querySelector(`[data-search-idx="${activeIdx}"]`);
         if (active) {
           e.preventDefault();

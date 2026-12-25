@@ -19,34 +19,30 @@ const posts = (await getCollection('posts', ({ data }) => data.category === 'lea
   }}
 >
   <div class="editorial-prose">
-    <h1>Learning OS</h1>
+    <h1>Learning Systems</h1>
 
     <p>
-      收藏夹里躺着几百篇「以后再看」的文章，并不等于学会了它们。<strong>资料库保存的是别人说过什么，知识库保存的才是你真正理解并能复用的东西。</strong>
+      收藏夹里躺着大量「以后再看」的文章，并不等于学会了它们。<strong>资料库保存别人说过什么，知识库保存的才是经过消化和实验验证的理解。</strong>
     </p>
 
-    <p>这里记录我搭建和维护轻量化个人认知系统的实践：</p>
+    <p>这个主题收录我在搭建与维护个人学习系统过程中的专题文章；如果你希望先看整体架构指南，可以直接阅读长期维护的 <a href="/systems/learning-os/">Learning OS Guide</a>。</p>
 
     <ul>
       <li>
-        <a href="/systems/learning-os/">Personal Learning OS 系统架构总览</a> — 从输入、评分筛选到 Notion + GitHub 归档的完整闭环。
+        <a href="/posts/personal-learning-os-loop/">Personal Learning OS：如何搭建「从收藏到 GitHub 沉淀」的个人学习闭环</a>
       </li>
       <li>
-        <a href="/posts/personal-learning-os-loop/">如何搭建「从 X 收藏到 GitHub 沉淀」的个人学习闭环</a> — 用 AI 承担重复整理，把精力留给消化与最小实践。
+        <a href="/posts/reflection-to-action-rules/">复盘的终点不是日记，而是行动规则（If-Then 原则库）</a>
       </li>
       <li>
-        <a href="/posts/reflection-to-action-rules/">复盘的终点不是日记，而是行动规则（If-Then 原则库）</a> — 让反思真正改变下一次行为。
+        开源支撑工具：<a href="https://github.com/PyCodeGuru/x2doc" target="_blank" rel="noopener noreferrer">x2doc</a> 与
+        <a href="https://github.com/PyCodeGuru/project-lab" target="_blank" rel="noopener noreferrer">Project Lab</a>
       </li>
     </ul>
 
-    <h2>Principle 1: 没有产出的学习只是信息消费</h2>
+    <h2>两条基本约束</h2>
     <p>
-      每一条进入知识库的内容，都必须附带清晰的应用场景与最小实践方案；没有复用场景的收藏，本质上只是增加焦虑的「库存负债」。
-    </p>
-
-    <h2>Principle 2: 系统只服务一个核心目标</h2>
-    <p>
-      千万别让「维护笔记系统」本身取代了真正的学习和交付。不补历史欠账，不追求连续打卡——<strong>反馈质量才是目标，记录完整率不是。</strong>
+      第一，<strong>没有产出的学习只是信息消费</strong>——每条进入知识库的内容都应对应明确的应用场景或最小实践。第二，<strong>不让系统维护挤占核心交付</strong>——不补历史欠账，不追求连续打卡，始终把反馈质量放在第一位。
     </p>
   </div>
 </BaseLayout>

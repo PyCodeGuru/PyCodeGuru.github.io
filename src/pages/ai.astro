@@ -22,38 +22,28 @@ const posts = (await getCollection('posts', ({ data }) => data.category === 'ai'
     <h1>AI &amp; Agents</h1>
 
     <p>
-      AI Agent 的世界充满了喧嚣：新模型、新框架、新口号每周都在轮番刷屏。对于一线工程师来说，最容易掉进的坑不是「学得不够快」，而是<strong>把时间花在了测试玩具工具，却没有建立稳定可靠的交付能力</strong>。
+      本专栏围绕我的长期方向 <strong>Engineering Reliable AI Agents</strong> 展开：相比追逐每天刷屏的新模型与插件，我更关心如何把芯片/EDA 验证领域的确定性习惯，落到 AI Agent 的评测、护栏与回归门禁里。
     </p>
 
-    <p>如果你正在探索如何把 AI Agent 真正用进工程与知识工作，可以从这几条入口开始：</p>
+    <p>建议按以下顺序阅读：</p>
 
     <ul>
       <li>
-        <a href="/posts/deterministic-guardrails-for-agents/">让代码替 Agent 把关：从冗长 Prompt 到确定性反馈回路</a> — 解决「话说了但产出不稳定」的第一原则。
+        <a href="/posts/agent-evaluation-mindset/">构建可靠 AI Agent 的评测思维：从「感觉还行」到 Claim-vs-Evidence 校验</a> — 结合开源项目 <a href="https://github.com/PyCodeGuru/agent-evaluation-harness" target="_blank" rel="noopener noreferrer">agent-evaluation-harness</a> 的评测设计。
       </li>
       <li>
-        <a href="/posts/agent-evaluation-mindset/">构建可靠 AI Agent 的评测思维</a> — 如何用 Golden Tasks、Trace 可观测性与自动化断言验收 Agent。
+        <a href="/posts/deterministic-guardrails-for-agents/">让代码替 Agent 把关：从冗长 Prompt 到确定性反馈回路</a> — 把可校验约束下沉到静态检查与测试。
       </li>
       <li>
-        <a href="/systems/workflow-playbook/">AI Workflow Playbook</a> — 我的五步工程工作流总览。
+        <a href="/posts/deliverable-driven-ai-skills/">别只做工具收藏家：用真实交付物驱动 AI 技能升级</a> — 用交付物约束 AI 工具学习投入。
       </li>
     </ul>
 
-    <p>无论工具如何演进，下面三条原则是我目前最确信、也最经得起时间检验的判断：</p>
-
-    <h2>Principle 1: 从真实问题出发，而不是工具热点</h2>
-    <p>
-      每当看到一个新 Agent 框架或插件，先问自己：<strong>它对应我手头哪一个真实交付物？</strong>如果不能在 30 分钟内映射到一个报告、脚本、测试用例或自动化模板，就先归档，不要为了「体验新工具」消耗精力。
-    </p>
-
-    <h2>Principle 2: 把确定性规则下沉到代码，而不是堆进 Prompt</h2>
-    <p>
-      自然语言遵循本质上是概率性的。凡是能用类型系统、linter、静态检查、单元测试和 Schema 校验保证的约束，都应该交给工具自动把关；Prompt 和 <code>AGENTS.md</code> 只保留真正需要判断力的简短原则。
-    </p>
-
-    <h2>Principle 3: 没有可复现的评测，就无法持续迭代</h2>
-    <p>
-      靠「感觉这次输出不错」无法构建可靠的 Agent 系统。哪怕只有 5 个最小合成用例，把输入、中间 trace 和通过标准固化下来，每一次改 Prompt 或换模型才真正有据可依。
-    </p>
+    <h2>核心判断</h2>
+    <ol>
+      <li><strong>从真实问题出发，而不是工具热点</strong>：每一次尝试都应对应一个具体交付物。</li>
+      <li><strong>把确定性规则下沉到代码</strong>：能由类型、lint、Schema 和测试把关的约束，不只靠自然语言口头提醒。</li>
+      <li><strong>声明必须对齐证据</strong>：没有可复现的轨迹与基线回归，就无法确认 Agent 是否真的变好了。</li>
+    </ol>
   </div>
 </BaseLayout>

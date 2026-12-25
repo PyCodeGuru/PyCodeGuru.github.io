@@ -1,7 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { CATEGORIES, formatFullDate } from '../../data/site';
+import {
+  CATEGORIES,
+  PROJECTS_BY_ID,
+  SITE,
+  formatISODate,
+} from '../../data/site';
+import { getReadingTime, getRelatedPosts } from '../../utils/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -12,22 +18,49 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
 
 const categoryMeta = CATEGORIES[post.data.category];
-const categoryPosts = (
-  await getCollection('posts', ({ data }) => data.category === post.data.category)
-).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const categoryPosts = allPosts.filter((p) => p.data.category === post.data.category);
+const readingTime = getReadingTime(post);
+const relatedPosts = getRelatedPosts(post, allPosts, 3);
+const relatedProjects = (post.data.relatedProjects ?? [])
+  .map((id) => PROJECTS_BY_ID[id])
+  .filter(Boolean);
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 const currentIdx = categoryPosts.findIndex((p) => p.id === post.id);
 const prevPost = currentIdx < categoryPosts.length - 1 ? categoryPosts[currentIdx + 1] : null;
 const nextPost = currentIdx > 0 ? categoryPosts[currentIdx - 1] : null;
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: `${SITE.url}/about/`,
+  },
+  mainEntityOfPage: `${SITE.url}/posts/${post.id}/`,
+  image: `${SITE.url}${SITE.ogImage}`,
+};
 ---
 
 <BaseLayout
   activeNav={post.data.category}
   title={post.data.title}
   description={post.data.description}
+  ogType="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  jsonLd={articleJsonLd}
   secondarySidebar={{
     title: categoryMeta.sidebarTitle,
     posts: categoryPosts,
@@ -35,43 +68,133 @@ const nextPost = currentIdx > 0 ? categoryPosts[currentIdx - 1] : null;
   }}
 >
   <article>
-    <!-- Muted metadata header modeled exactly on jeffsu.org (14px, 40% charcoal) -->
-    <div class="mb-3 flex flex-wrap items-center gap-2 text-[14px] text-[var(--text-section-label)] font-medium">
-      <time datetime={post.data.pubDate.toISOString()}>{formatFullDate(post.data.pubDate)}</time>
-      <span>|</span>
+    <!-- Muted metadata header (WCAG AA compliant contrast) -->
+    <div class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-meta text-[13px] text-[var(--text-muted)]">
+      <time datetime={post.data.pubDate.toISOString()}>{formatISODate(post.data.pubDate)}</time>
+      <span aria-hidden="true">·</span>
       <a
         href={categoryMeta.href}
-        class="text-[var(--text-section-label)] hover:text-[var(--accent)] no-underline transition-colors"
+        class="text-[var(--text-muted)] hover:text-[var(--accent)] no-underline hover:underline underline-offset-4 transition-colors"
       >
         {categoryMeta.label}
       </a>
-      <span>·</span>
-      <span class="font-mono-meta text-[12px]">{post.data.readingTime}</span>
+      <span aria-hidden="true">·</span>
+      <span>{readingTime}</span>
     </div>
 
     <div class="editorial-prose">
       <h1>{post.data.title}</h1>
+
+      <!-- Collapsible Table of Contents for longer articles -->
+      {tocHeadings.length >= 3 && (
+        <details class="not-prose my-6 rounded-[6px] border border-[var(--border-warm)] bg-[var(--bg-warm-subtle)] px-4 py-3">
+          <summary class="text-[14px] font-semibold text-[var(--text-heading)] cursor-pointer select-none">
+            目录（{tocHeadings.length} 节）
+          </summary>
+          <ul class="mt-3 mb-0 pl-0 space-y-1.5 text-[14px] list-none">
+            {tocHeadings.map((h) => (
+              <li class={h.depth === 3 ? 'pl-4 text-[13.5px] text-[var(--text-muted)]' : ''}>
+                <a
+                  href={`#${h.slug}`}
+                  class="text-[var(--text-primary)] hover:text-[var(--accent)] no-underline hover:underline underline-offset-4"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       <Content />
     </div>
 
     <!-- Tags -->
     {post.data.tags.length > 0 && (
-      <div class="mt-10 pt-6 border-t border-[var(--border-divider)] flex flex-wrap items-center gap-2">
+      <div class="mt-10 pt-5 border-t border-[var(--border-divider)] flex flex-wrap items-center gap-2">
         {post.data.tags.map((tag) => (
-          <span class="font-mono-meta text-[12px] px-2.5 py-1 rounded-[5px] bg-[var(--surface-cream)] border border-[var(--border-warm)] text-[var(--text-muted)]">
+          <span class="font-mono-meta text-[12px] px-2.5 py-0.5 rounded-[4px] bg-[var(--bg-sidebar)] border border-[var(--border-warm)] text-[var(--text-muted)]">
             #{tag}
           </span>
         ))}
       </div>
     )}
 
+    <!-- Related GitHub Projects -->
+    {relatedProjects.length > 0 && (
+      <section class="mt-8 pt-6 border-t border-[var(--border-divider)]" aria-label="相关开源项目">
+        <h2 class="text-[15px] font-bold text-[var(--text-heading)] m-0 mb-3">相关 GitHub 项目</h2>
+        <div class="space-y-2.5">
+          {relatedProjects.map((project) => (
+            <div class="p-4 rounded-[6px] border border-[var(--border-warm)] bg-[var(--bg-warm-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[15px] font-semibold text-[var(--text-heading)] hover:text-[var(--accent)] no-underline hover:underline underline-offset-4"
+                >
+                  {project.name}
+                </a>
+                <p class="m-0 mt-0.5 text-[13.5px] text-[var(--text-muted)]">{project.tagline}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 text-[13px] font-medium">
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--accent)] hover:underline underline-offset-4"
+                >
+                  Repo ↗
+                </a>
+                {project.demoUrl && (
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[var(--text-heading)] hover:text-[var(--accent)] underline underline-offset-4"
+                  >
+                    Demo ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Auto-generated Related Articles -->
+    {relatedPosts.length > 0 && (
+      <section class="mt-8 pt-6 border-t border-[var(--border-divider)]" aria-label="相关文章">
+        <h2 class="text-[15px] font-bold text-[var(--text-heading)] m-0 mb-3">相关文章</h2>
+        <ul class="list-none p-0 m-0 divide-y divide-[var(--border-divider)]">
+          {relatedPosts.map((rp) => (
+            <li class="py-2.5 first:pt-0 last:pb-0">
+              <a
+                href={`/posts/${rp.id}/`}
+                class="group flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 no-underline"
+              >
+                <span class="text-[15px] font-medium text-[var(--text-heading)] group-hover:text-[var(--accent)] transition-colors">
+                  {rp.data.title}
+                </span>
+                <span class="shrink-0 font-mono-meta text-[12px] text-[var(--text-muted)]">
+                  {formatISODate(rp.data.pubDate)} · {CATEGORIES[rp.data.category].label}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <!-- Prev / Next in same category -->
     {(prevPost || nextPost) && (
-      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <nav aria-label="同栏目上下篇" class="mt-8 pt-6 border-t border-[var(--border-divider)] grid grid-cols-1 sm:grid-cols-2 gap-3">
         {prevPost ? (
           <a
             href={`/posts/${prevPost.id}/`}
-            class="block p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)] hover:bg-[var(--surface-hover)] transition-colors no-underline"
+            class="block p-3.5 rounded-[6px] border border-[var(--border-warm)] bg-[var(--bg-sidebar)] hover:bg-[var(--surface-hover)] transition-colors no-underline"
           >
             <div class="font-mono-meta text-[11px] text-[var(--text-muted)] uppercase">← Previous</div>
             <div class="mt-1 text-[14px] font-semibold text-[var(--text-heading)] line-clamp-2">
@@ -84,7 +207,7 @@ const nextPost = currentIdx > 0 ? categoryPosts[currentIdx - 1] : null;
         {nextPost && (
           <a
             href={`/posts/${nextPost.id}/`}
-            class="block p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)] hover:bg-[var(--surface-hover)] transition-colors no-underline text-right"
+            class="block p-3.5 rounded-[6px] border border-[var(--border-warm)] bg-[var(--bg-sidebar)] hover:bg-[var(--surface-hover)] transition-colors no-underline sm:text-right"
           >
             <div class="font-mono-meta text-[11px] text-[var(--text-muted)] uppercase">Next →</div>
             <div class="mt-1 text-[14px] font-semibold text-[var(--text-heading)] line-clamp-2">
@@ -92,7 +215,7 @@ const nextPost = currentIdx > 0 ? categoryPosts[currentIdx - 1] : null;
             </div>
           </a>
         )}
-      </div>
+      </nav>
     )}
   </article>
 </BaseLayout>

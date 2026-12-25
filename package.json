@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
     "build": "astro build",
+    "check": "node scripts/verify-build.mjs",
+    "verify": "npm run build && npm run check",
     "preview": "astro preview --host 127.0.0.1 --port 4321"
   },
   "dependencies": {

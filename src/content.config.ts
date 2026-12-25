@@ -11,7 +11,8 @@ const posts = defineCollection({
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
     weekly: z.boolean().default(true),
-    readingTime: z.string().default('5 min read'),
+    readingTime: z.string().optional(),
+    relatedProjects: z.array(z.string()).default([]),
   }),
 });
 

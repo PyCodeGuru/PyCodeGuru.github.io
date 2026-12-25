@@ -1,7 +1,7 @@
 ---
 import SignatureLogo from './SignatureLogo.astro';
 import NavIcon from './NavIcon.astro';
-import { NAV_PRIMARY, NAV_SYSTEMS, NAV_ARTICLES, NAV_RESOURCES } from '../data/site';
+import { NAV_PRIMARY, NAV_GUIDES, NAV_TOPICS, NAV_RESOURCES } from '../data/site';
 
 interface Props {
   activeNav: string;
@@ -12,8 +12,8 @@ const { activeNav, hasSecondarySidebar = false } = Astro.props;
 
 const groups = [
   { title: null, items: NAV_PRIMARY },
-  { title: 'Systems', items: NAV_SYSTEMS },
-  { title: 'Articles', items: NAV_ARTICLES },
+  { title: 'Guides', items: NAV_GUIDES },
+  { title: 'Topics', items: NAV_TOPICS },
   { title: 'Resources', items: NAV_RESOURCES },
 ];
 ---
@@ -21,14 +21,16 @@ const groups = [
 <aside
   class:list={[
     'hidden lg:flex shrink-0 sticky top-0 h-screen select-none z-20',
-    hasSecondarySidebar ? 'w-[320px] p-0' : 'w-[336px] p-2',
+    hasSecondarySidebar
+      ? 'lg:w-[260px] xl:w-[256px] 2xl:w-[296px] p-0'
+      : 'lg:w-[276px] xl:w-[304px] p-2',
   ]}
   aria-label="Primary Navigation"
 >
   <div
     class:list={[
-      'sidebar-surface w-full h-full flex flex-col px-6 pt-6 pb-5 overflow-y-auto thin-scroll',
-      hasSecondarySidebar ? 'rounded-none border-y-0 border-l-0' : 'rounded-[4px]',
+      'sidebar-surface w-full h-full flex flex-col px-5 pt-6 pb-5 overflow-y-auto thin-scroll',
+      hasSecondarySidebar ? 'rounded-none border-y-0 border-l-0' : 'rounded-[6px]',
     ]}
   >
     <!-- Signature Brand -->
@@ -37,36 +39,38 @@ const groups = [
       class="inline-flex items-center text-[var(--text-heading)] hover:opacity-80 transition-opacity mb-5 w-fit"
       aria-label="Cheng Home"
     >
-      <SignatureLogo class="h-9 w-auto" />
+      <SignatureLogo class="h-8 w-auto" />
     </a>
 
-    <!-- Search Trigger (exact jeffsu.org dimensions: 36px tall, 4px radius, keycaps) -->
+    <!-- Search Trigger -->
     <button
       type="button"
       data-open-search
-      class="w-full h-9 px-3 mb-5 flex items-center justify-between rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-warm)] text-[15px] text-[var(--text-muted)] hover:border-[var(--text-muted)] transition-colors cursor-pointer"
+      aria-haspopup="dialog"
+      aria-controls="search-modal"
+      class="w-full h-9 px-3 mb-5 flex items-center justify-between rounded-[5px] bg-[var(--bg-page)] border border-[var(--border-warm)] text-[14px] text-[var(--text-muted)] hover:border-[var(--text-muted)] transition-colors cursor-pointer"
     >
       <span class="inline-flex items-center gap-2">
-        <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
-        <span>Search for...</span>
+        <span>Search...</span>
       </span>
-      <span class="inline-flex items-center gap-1">
+      <span class="inline-flex items-center gap-1" aria-hidden="true">
         <kbd class="px-1.5 py-0.5 text-[11px] font-medium rounded-[3px] bg-[var(--keycap-bg)] text-[var(--keycap-text)] leading-none">⌘</kbd>
         <kbd class="px-1.5 py-0.5 text-[11px] font-medium rounded-[3px] bg-[var(--keycap-bg)] text-[var(--keycap-text)] leading-none">K</kbd>
       </span>
     </button>
 
     <!-- Navigation Groups -->
-    <nav class="flex-1 space-y-5">
+    <nav class="flex-1 space-y-5" aria-label="Site Sections">
       {groups.map((group) => (
         <div>
           {group.title && (
-            <h3 class="px-2.5 mb-1.5 text-[13px] leading-[18px] font-medium text-[var(--text-section-label)] tracking-wide">
+            <div class="px-2.5 mb-1.5 text-[12px] leading-[18px] font-semibold uppercase tracking-[0.06em] text-[var(--text-section-label)]">
               {group.title}
-            </h3>
+            </div>
           )}
           <ul class="space-y-0.5 list-none p-0 m-0">
             {group.items.map((item) => {
@@ -76,7 +80,7 @@ const groups = [
                   <a
                     href={item.href}
                     class:list={[
-                      'group flex items-center gap-3 px-2.5 py-2 rounded-[4px] text-[15px] leading-[22px] font-medium transition-colors',
+                      'group flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-[14.5px] leading-[22px] font-medium transition-colors no-underline',
                       isActive
                         ? 'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)]'
                         : 'text-[var(--text-heading)] hover:bg-[var(--surface-hover)]',
@@ -86,8 +90,8 @@ const groups = [
                     <NavIcon
                       name={item.icon}
                       class:list={[
-                        'w-[18px] h-[18px] shrink-0 transition-opacity',
-                        !item.colored && (isActive ? 'text-white' : 'text-[var(--text-heading)] opacity-85'),
+                        'w-[17px] h-[17px] shrink-0',
+                        !item.colored && (isActive ? 'text-[var(--pill-active-text)]' : 'text-[var(--text-heading)] opacity-85'),
                       ]}
                     />
                     <span class="truncate">{item.label}</span>
@@ -103,16 +107,18 @@ const groups = [
     <!-- Bottom 3-Way Segmented Theme Switcher (Light | Dark | Auto) -->
     <div class="mt-6 pt-3">
       <div
-        class="theme-switcher relative grid grid-cols-3 p-[3px] rounded-[6px] bg-[var(--border-warm)] dark:bg-[#191826] text-[13px] font-medium"
+        class="theme-switcher relative grid grid-cols-3 p-[3px] rounded-[6px] bg-[var(--border-warm)] dark:bg-[#191826] text-[12.5px] font-medium"
         role="radiogroup"
         aria-label="Theme mode"
       >
         <span
-          class="theme-indicator pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] w-[calc((100%-6px)/3)] rounded-[4px] bg-[var(--bg-page)] dark:bg-[#3D3C48] shadow-xs transition-transform duration-200 ease-out"
+          class="theme-indicator pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] w-[calc((100%-6px)/3)] rounded-[4px] bg-[var(--bg-page)] dark:bg-[#3B394D] shadow-xs transition-transform duration-200 ease-out"
           aria-hidden="true"
         ></span>
         <button
           type="button"
+          role="radio"
+          aria-checked="false"
           data-theme-btn="light"
           class="relative z-10 py-1.5 text-center rounded-[4px] text-[var(--text-heading)] cursor-pointer transition-colors"
         >
@@ -120,6 +126,8 @@ const groups = [
         </button>
         <button
           type="button"
+          role="radio"
+          aria-checked="false"
           data-theme-btn="dark"
           class="relative z-10 py-1.5 text-center rounded-[4px] text-[var(--text-heading)] cursor-pointer transition-colors"
         >
@@ -127,6 +135,8 @@ const groups = [
         </button>
         <button
           type="button"
+          role="radio"
+          aria-checked="true"
           data-theme-btn="auto"
           class="relative z-10 py-1.5 text-center rounded-[4px] text-[var(--text-heading)] cursor-pointer transition-colors"
         >

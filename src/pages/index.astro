@@ -1,140 +1,234 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBanner from '../components/HeroBanner.astro';
 import SubscribeBar from '../components/SubscribeBar.astro';
-import { CATEGORIES, SITE, formatShortDate } from '../data/site';
+import {
+  CATEGORIES,
+  FEATURED_PROJECTS,
+  SITE,
+  formatISODate,
+} from '../data/site';
+import { getReadingTime } from '../utils/posts';
 
 const allPosts = (await getCollection('posts')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
-const featuredPosts = allPosts.filter((p) => p.data.featured).slice(0, 3);
+const startHereSlugs = [
+  'agent-evaluation-mindset',
+  'deterministic-guardrails-for-agents',
+  'personal-learning-os-loop',
+];
+
+const startHerePosts = startHereSlugs
+  .map((slug) => allPosts.find((p) => p.id === slug))
+  .filter((p): p is (typeof allPosts)[number] => Boolean(p));
+
+const startHereSet = new Set(startHerePosts.map((p) => p.id));
+const latestPosts = allPosts.filter((p) => !startHereSet.has(p.id)).slice(0, 5);
+
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: SITE.title,
+  url: SITE.url,
+  description: SITE.description,
+  mainEntity: {
+    '@type': 'Person',
+    name: SITE.name,
+    alternateName: SITE.handle,
+    jobTitle: 'Product Verification Engineer (EDA)',
+    url: SITE.url,
+    sameAs: [SITE.github],
+  },
+};
 ---
 
-<BaseLayout activeNav="home" title={SITE.title} description={SITE.description}>
-  <!-- 4:1 Hero Banner -->
-  <HeroBanner />
-
-  <div class="editorial-prose mt-10">
-    <!-- Hello Section (responsive >=1480px side-gutter heading) -->
-    <h2 class="home-section-heading">Hello</h2>
-
-    <p>
-      我是 <strong>Cheng（PyCodeGuru）</strong>，一名专注 <strong>AI 增强型产品验证</strong> 与
-      <strong>Workflow 架构</strong> 的工程师。日常工作围绕复杂工程验证问题展开，致力于把高重复、易出错的调查与分析环节，拆解成可复用、可观测的自动化流水线。
+<BaseLayout
+  activeNav="home"
+  title={SITE.title}
+  description={SITE.description}
+  jsonLd={homeJsonLd}
+>
+  <!-- A. Hero: Minimal, Calm, Engineering-First (Semantic H1) -->
+  <section class="pb-10 border-b border-[var(--border-divider)]">
+    <p class="font-mono-meta text-[12px] tracking-[0.06em] uppercase text-[var(--text-muted)] m-0 mb-3">
+      EDA Verification · AI Agent Evaluation · Automation
     </p>
 
-    <p>
-      在这里，我用 <a href="/systems/learning-os/">Personal Learning OS</a> 的方式持续输出——把自己在
-      <a href="/ai/">AI Agent 评测与护栏</a>、<a href="/workflows/">工作流自动化</a> 与
-      <a href="/python/">Python 可靠工程</a> 中的一手实验，沉淀为真正能跑通的模板与笔记，而不是停留在工具收藏。
-    </p>
+    <h1 class="text-[32px] sm:text-[38px] leading-[1.2] font-bold tracking-tight text-[var(--text-heading)] m-0">
+      Hi, I’m Cheng<span class="text-[var(--accent-brand)]">.</span>
+    </h1>
 
-    <p>
-      可以先看看我长期迭代的 <a href="/principles/">工程与执行原则库</a>，或者从下方的精选文章开始读起。
-    </p>
+    <div class="editorial-prose mt-5">
+      <p>
+        我是一名从事 <strong>EDA 产品验证</strong> 工作的工程师，长期技术方向是
+        <strong>Engineering Reliable AI Agents</strong>——探索如何将芯片设计领域的验证方法，应用到 AI Agent 与自动化工作流中，让结果可验证、可复现、可度量。
+      </p>
 
-    <div class="mt-5">
-      <a href="/changelog/" class="btn-outline-charcoal">Changelog</a>
+      <p class="!mb-2.5">我长期关注三个问题：</p>
+      <ul class="!mt-0 !mb-5">
+        <li>如何判断 AI Agent 真的完成了任务？</li>
+        <li>如何把复杂的工程问题变成可重复执行的工作流？</li>
+        <li>如何让个人学习持续转化为真正可用的工具？</li>
+      </ul>
+
+      <p class="!mb-6">
+        这里记录我的工程实验、开源项目，以及不断迭代的个人学习系统。
+      </p>
     </div>
 
-    <!-- Weekly Notes / Newsletter Section -->
-    <h2 class="home-section-heading">Weekly Notes</h2>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="#start-here" class="btn-orange">Start Here</a>
+      <a href="#projects" class="btn-outline-charcoal">GitHub Projects</a>
+    </div>
+  </section>
 
-    <p class="!mb-3">
-      每周整理一篇可直接落地的 <a href="/weekly/">AI 工作流与工程实践笔记</a>，坚持「问题 → 数据 → 分类 → 报告 → 模板」。
-    </p>
+  <!-- B. Start Here: Clean Editorial List (3 Representative Articles) -->
+  <section id="start-here" class="pt-11 pb-11 border-b border-[var(--border-divider)] scroll-mt-16">
+    <h2 class="home-section-label">Start Here</h2>
 
-    <SubscribeBar variant="inline" />
-
-    <!-- Read it First Section -->
-    <h2 class="home-section-heading">Read it First</h2>
-
-    <div class="grid grid-cols-1 gap-3.5 mt-2">
-      {featuredPosts.map((post) => {
+    <div class="divide-y divide-[var(--border-divider)]">
+      {startHerePosts.map((post) => {
         const cat = CATEGORIES[post.data.category];
         return (
-          <a
-            href={`/posts/${post.id}/`}
-            class="group block p-4 sm:p-5 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)] hover:bg-[var(--bg-page)] hover:shadow-[var(--shadow-1-hover)] transition-all no-underline!"
-          >
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="font-mono-meta text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
+          <article class="py-4 first:pt-0 last:pb-0">
+            <div class="flex items-baseline justify-between gap-3">
+              <a
+                href={`/posts/${post.id}/`}
+                class="text-[17px] sm:text-[18px] font-semibold text-[var(--text-heading)] hover:text-[var(--accent)] no-underline hover:underline underline-offset-4 leading-snug transition-colors"
+              >
+                {post.data.title}
+              </a>
+              <span class="shrink-0 font-mono-meta text-[11.5px] text-[var(--text-muted)]">
                 {cat.label}
               </span>
-              <span class="font-mono-meta text-[11px] text-[var(--text-muted)]">
-                {formatShortDate(post.data.pubDate)} · {post.data.readingTime}
-              </span>
             </div>
-            <div class="text-[17px] font-bold text-[var(--text-heading)] group-hover:text-[var(--accent)] transition-colors leading-snug">
-              {post.data.title}
-            </div>
-            <p class="!m-0 !mt-1.5 text-[14.5px] leading-[1.6] text-[var(--text-primary)] opacity-85 line-clamp-2">
+            <p class="mt-1.5 mb-0 text-[15px] leading-[1.7] text-[var(--text-muted)]">
               {post.data.description}
             </p>
-          </a>
+          </article>
         );
       })}
     </div>
+  </section>
 
-    <!-- Contact / Directory Section (jeffsu.org signature dashed leader lines) -->
-    <h2 class="home-section-heading">Contact</h2>
+  <!-- C. Featured Projects: Real Public Repositories (Evidence-First) -->
+  <section id="projects" class="pt-11 pb-11 border-b border-[var(--border-divider)] scroll-mt-16">
+    <h2 class="home-section-label">Projects</h2>
 
-    <div class="mt-2 space-y-1.5">
-      <a href="/about/" class="leader-row">
-        <span class="inline-flex items-center gap-2.5 shrink-0">
-          <svg class="w-4 h-4 text-[var(--text-heading)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z" clip-rule="evenodd" />
-          </svg>
-          <span class="leader-title text-[16px] font-medium text-[var(--accent)]">About Me</span>
-        </span>
-        <span class="leader-dots" aria-hidden="true"></span>
-        <span class="font-mono-meta text-[12px] text-[var(--text-muted)] shrink-0">
-          Why I build systems &amp; write
-        </span>
-      </a>
+    <div class="divide-y divide-[var(--border-divider)]">
+      {FEATURED_PROJECTS.map((project) => (
+        <article class="py-5 first:pt-0 last:pb-0">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[18px] font-bold text-[var(--text-heading)] hover:text-[var(--accent)] no-underline hover:underline underline-offset-4 transition-colors"
+              >
+                {project.name}
+              </a>
+              {project.featured && (
+                <span class="font-mono-meta text-[11px] font-medium px-2 py-0.5 rounded-[4px] bg-[var(--bg-warm-subtle)] border border-[var(--border-warm)] text-[var(--accent)]">
+                  Primary Focus
+                </span>
+              )}
+            </div>
+            <span class="font-mono-meta text-[12px] text-[var(--text-muted)]">
+              {project.tagline}
+            </span>
+          </div>
 
-      <a href="/principles/" class="leader-row">
-        <span class="inline-flex items-center gap-2.5 shrink-0">
-          <svg class="w-4 h-4 text-[var(--text-heading)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-          </svg>
-          <span class="leader-title text-[16px] font-medium text-[var(--accent)]">Operating Principles</span>
-        </span>
-        <span class="leader-dots" aria-hidden="true"></span>
-        <span class="font-mono-meta text-[12px] text-[var(--text-muted)] shrink-0">
-          Tested rules &amp; anti-drift habits
-        </span>
-      </a>
+          <p class="mt-2 mb-3 text-[15px] leading-[1.75] text-[var(--text-primary)]">
+            {project.problem}
+          </p>
 
-      <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="leader-row">
-        <span class="inline-flex items-center gap-2.5 shrink-0">
-          <svg class="w-4 h-4 text-[var(--text-heading)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-          </svg>
-          <span class="leader-title text-[16px] font-medium text-[var(--accent)]">GitHub</span>
-        </span>
-        <span class="leader-dots" aria-hidden="true"></span>
-        <span class="font-mono-meta text-[12px] text-[var(--text-muted)] shrink-0">
-          Open-source tools &amp; blog source
-        </span>
-      </a>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] font-medium">
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--accent)] hover:text-[var(--accent-hover)] underline underline-offset-4"
+              >
+                GitHub 仓库 ↗
+              </a>
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--text-heading)] hover:text-[var(--accent)] underline underline-offset-4"
+                >
+                  {project.demoLabel ?? '在线演示'} ↗
+                </a>
+              )}
+              {project.articleHref && (
+                <a
+                  href={project.articleHref}
+                  class="text-[var(--text-muted)] hover:text-[var(--text-heading)] underline underline-offset-4"
+                >
+                  {project.articleLabel ?? '相关文章'}
+                </a>
+              )}
+            </div>
 
-      <a href="/templates/" class="leader-row">
-        <span class="inline-flex items-center gap-2.5 shrink-0">
-          <svg class="w-4 h-4 text-[var(--text-heading)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-            <polyline points="14 2 14 8 20 8" />
-          </svg>
-          <span class="leader-title text-[16px] font-medium text-[var(--accent)]">Templates</span>
-        </span>
-        <span class="leader-dots" aria-hidden="true"></span>
-        <span class="font-mono-meta text-[12px] text-[var(--text-muted)] shrink-0">
-          Copy-ready workflows &amp; prompts
-        </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              {project.stack.map((tech) => (
+                <span class="font-mono-meta text-[11px] px-2 py-0.5 rounded-[4px] bg-[var(--bg-sidebar)] border border-[var(--border-warm)] text-[var(--text-muted)]">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- D. Latest Writing: Latest 5 Articles (Non-overlapping with Start Here) -->
+  <section class="pt-11 pb-11 border-b border-[var(--border-divider)]">
+    <h2 class="home-section-label">Latest Writing</h2>
+
+    <ul class="list-none p-0 m-0 divide-y divide-[var(--border-divider)]">
+      {latestPosts.map((post) => {
+        const cat = CATEGORIES[post.data.category];
+        return (
+          <li class="py-3.5 first:pt-0 last:pb-0">
+            <a
+              href={`/posts/${post.id}/`}
+              class="group flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 no-underline"
+            >
+              <span class="text-[16px] font-medium text-[var(--text-heading)] group-hover:text-[var(--accent)] transition-colors leading-snug">
+                {post.data.title}
+              </span>
+              <span class="shrink-0 font-mono-meta text-[12px] text-[var(--text-muted)] whitespace-nowrap">
+                {formatISODate(post.data.pubDate)} · {cat.label} · {getReadingTime(post)}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="mt-5">
+      <a
+        href="/weekly/"
+        class="inline-flex items-center gap-1 text-[14.5px] font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] no-underline hover:underline underline-offset-4"
+      >
+        View All Articles ({allPosts.length}) →
       </a>
     </div>
-  </div>
+  </section>
+
+  <!-- E. Weekly Notes / RSS Feed -->
+  <section class="pt-11">
+    <h2 class="home-section-label">Feed &amp; Notes</h2>
+    <p class="mt-0 mb-3 text-[15.5px] leading-[1.75] text-[var(--text-primary)]">
+      所有新文章与工程实验记录都会同步推送到 RSS 与 Atom Feed，方便用你习惯的阅读器订阅跟进。
+    </p>
+    <SubscribeBar variant="inline" />
+  </section>
 </BaseLayout>

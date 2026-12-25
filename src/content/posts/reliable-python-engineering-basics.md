@@ -1,61 +1,144 @@
 ---
 title: "Python 可靠工程起步：从一次性脚本到可维护自动化工具"
-description: "AI 时代写一个能跑的 Python 脚本只要 3 分钟，但要让它在三个月后依然可靠、能交给团队复用，需要补齐哪 4 块最小工程基石？"
+description: "写一个能跑的 Python 脚本很容易，但要让它在几个月后依然可复现、可测试、报错现场清晰，需要补齐哪 4 块最小工程基石？"
 pubDate: 2026-12-03
 category: "python"
 tags: ["Python", "Software Engineering", "Testing", "CLI"]
 featured: false
 weekly: true
-readingTime: "6 min read"
+relatedProjects: ["x2doc", "agent-evaluation-harness"]
 ---
 
-用 Python 写脚本解决日常工程问题非常爽：导入几个库、写 80 行代码、跑通输出结果，任务结束。
+> **说明**：本文总结自我在维护 [x2doc](https://github.com/PyCodeGuru/x2doc)、[agent-evaluation-harness](https://github.com/PyCodeGuru/agent-evaluation-harness) 等 Python 个人工具时的实际工程实践。
 
-但只要这个脚本开始被每周重复调用，或者要分享给同事一起用，「一次性脚本」的隐患就会集中爆发：硬编码路径换台机器就报错、上游日志多了一列导致静默算错、改一行逻辑不敢确定有没有弄坏旧功能。
+## 1. 问题背景
 
-在 AI 辅助编程让写代码几乎零成本的今天，**把脚本升级成可靠小工具的 4 块最小工程基石**反而最值得花时间掌握。
+用 Python 写一个 80 行的自动化脚本非常快：读入文件、做点解析、输出结果，马上见效。
 
-## 1. 清晰的 CLI 入口与参数显式化
+但当脚本开始被每周反复运行、需要交给协作者复用，或者要在不同机器之间迁移时，一次性脚本的脆弱性很快就会暴露出来：
 
-绝不要把输入路径、输出目录或运行开关写死在代码中间。用标准库 `argparse`（或 `typer`）把所有外部依赖显式暴露成命令行参数，并附带清晰 `--help` 说明：
+- 路径写死在源码中间，换台机器就报错；
+- 上游输入缺字段或编码异常时，脚本静默产出错误统计；
+- 修改某段解析逻辑时，没有自动化测试确认旧行为没有被破坏；
+- 程序中途中断时，把半截不完整的输出写进了目标文件。
+
+## 2. 最小可复现示例
+
+下面是一段刻意精简的 CLI 骨架，演示了**显式参数、类型化结构、原子写入与明确退出码**四个基本要素：
+
+```python
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class ParseSummary:
+    total_lines: int
+    error_lines: int
+
+
+def summarize_log(path: Path) -> ParseSummary:
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    errors = sum(1 for line in lines if "ERROR" in line)
+    return ParseSummary(total_lines=len(lines), error_lines=errors)
+
+
+def write_json_atomic(target: Path, payload: dict[str, object]) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(target.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(target)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Summarize error count in a text log.")
+    parser.add_argument("--input", type=Path, required=True, help="Input log file")
+    parser.add_argument("--output", type=Path, required=True, help="Output JSON path")
+    args = parser.parse_args(argv)
+
+    if not args.input.is_file():
+        print(f"error: input file not found: {args.input}", file=sys.stderr)
+        return 2
+
+    summary = summarize_log(args.input)
+    write_json_atomic(args.output, asdict(summary))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
+
+## 3. 原理与根因
+
+一次性脚本之所以难以长期维护，本质上是**把「数据契约」「运行环境」和「失败处理」全部隐含在了作者当时的记忆里**。当时间过去三个月，或者需要让 AI Coding Agent 接手改动时，隐含假设一旦丢失，修改成本就会陡增。
+
+## 4. 具体实现：四块最小工程基石
+
+### 1. 显式 CLI 入口与分层退出码
+使用标准库 `argparse`（或 `typer`）暴露全部外部路径与开关，并约定一致的退出码——例如在 `agent-evaluation-harness` 中：
+- `0`：正常完成且通过校验；
+- `1`：运行完成，但严格模式或回归门禁判定失败；
+- `2`：输入或用法错误（文件不存在、JSON 格式错误、编码异常等）。
+
+### 2. 边界数据使用类型标注与 `@dataclass`
+尽量避免把层层嵌套的裸 `dict` 在函数之间传来传去。对核心输入输出定义 `@dataclass`，再配合 `ruff` 做代码风格与基础静态检查，可以提前拦截拼写错误和字段遗漏。
+
+### 3. 从三类最小 `pytest` 用例起步
+不必一开始就追求极高的覆盖率数字，优先补齐三类最实用的测试：
+- **正常路径（Happy Path）**：用一份小型脱敏夹具验证核心输出结构；
+- **异常与边界输入**：空文件、缺失路径、非法格式时返回预期错误码，不静默输出脏数据；
+- **回归用例**：每次真实使用中遇到 Bug，把最小复现输入固化进 `tests/`。
+
+### 4. 原子写入与可观测报错
+写关键产物时先写 `.tmp` 临时文件再调用 `Path.replace()`，降低中断导致文件损坏的风险；出错信息输出到 `stderr` 并带上具体路径或参数上下文。
+
+## 5. 测试与验证结果
+
+为上面的示例补充一个最小 `pytest` 文件即可快速验证正常路径与缺失文件分支：
 
 ```python
 from pathlib import Path
-import argparse
+from log_tool import main
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Analyze verification logs.")
-    parser.add_argument("--input", type=Path, required=True, help="Path to raw log file")
-    parser.add_argument("--output", type=Path, default=Path("report.json"))
-    parser.add_argument("--strict", action="store_true", help="Fail on malformed lines")
-    return parser.parse_args()
+
+def test_missing_input_returns_exit_code_2(tmp_path: Path) -> None:
+    rc = main(["--input", str(tmp_path / "missing.log"), "--output", str(tmp_path / "out.json")])
+    assert rc == 2
+
+
+def test_valid_log_writes_summary(tmp_path: Path) -> None:
+    log_file = tmp_path / "sample.log"
+    log_file.write_text("INFO ok\nERROR failed\n", encoding="utf-8")
+    out_file = tmp_path / "out.json"
+
+    rc = main(["--input", str(log_file), "--output", str(out_file)])
+    assert rc == 0
+    assert '"error_lines": 1' in out_file.read_text(encoding="utf-8")
 ```
 
-这样既方便自己在终端复用，也天然适合未来接入定时任务或交给 AI Agent 调用。
+## 6. 失败案例及适用边界
 
-## 2. 边界数据用类型标注 + 结构化校验
+- **跨文件系统原子替换限制**：`Path.replace()` 在同一文件系统内是原子操作；若临时文件与目标文件位于不同挂载卷，可能抛出 `OSError`，因此临时文件应创建在 `target.parent` 下。
+- **一次性探索脚本不必过度封装**：如果只是临时统计一次数据、用完即删，直接写短脚本即可；只有确认会被重复调用或共享给他人时，再投入这 20 分钟做工程化整理。
 
-脚本里最隐蔽的 Bug，往往来自把嵌套 `dict` 传来传去却没人记得每个键是什么类型。给核心数据结构加上 `@dataclass`（或 `pydantic`）和完整类型标注，再配合 `ruff` 与 `mypy`：
+## 7. 可直接复用的检查命令
 
-- 函数签名本身就是最好的文档；
-- 静态检查能在运行前拦掉拼写错误与空值遗漏；
-- AI 后续帮你重构这个仓库时，也能准确理解数据契约。
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/ruff check .
+.venv/bin/pytest -q
+```
 
-## 3. 写 3 个最值钱的 `pytest` 测试，而不是追求 100% 覆盖率
+## 8. 相关公开项目与参考资料
 
-很多工程师不写测试，是因为以为写测试就得搭一套庞大框架。对于内部或个人自动化工具，只需要先写 **3 个高价值测试** 就足够挡掉 80% 的事故：
-
-1. **Happy Path**：给一份最小脱敏样例输入，断言输出结构和关键字段正确；
-2. **脏数据 / 边界输入**：空文件、缺字段、非法编码时，工具给出清晰报错而非静默输出错误结果；
-3. **回归用例**：每当线上踩到一个真实坑，把脱敏后的最小复现片段加进测试目录。
-
-## 4. 失败可见与安全退出（Failure Recovery）
-
-可靠工具的核心特征，不是「永远不报错」，而是**报错时现场清晰、不污染已有数据**：
-
-- 写入关键输出文件时，先写临时文件再原子替换（`tmp.replace(target)`），避免中途崩溃留下半截损坏文件；
-- 用结构化日志区分正常进度与异常警告，返回明确的退出码（成功 `0`，失败非 `0`）。
-
-## 行动原则
-
-下次写完一个 Python 脚本时问自己一句：**「这个脚本未来会被运行超过 3 次吗？」**如果答案是肯定的，顺手花 20 分钟补齐上面 4 点——未来的你和你的协作者都会非常感谢这个决定。
+- [PyCodeGuru/agent-evaluation-harness](https://github.com/PyCodeGuru/agent-evaluation-harness) — 零运行时依赖 Python 3.11+ CLI 结构与退出码设计实例
+- [PyCodeGuru/x2doc](https://github.com/PyCodeGuru/x2doc) — 本地 CLI + Python API + `pytest` / `ruff` 工程实践
+- [Python 官方文档：argparse 与 pathlib](https://docs.python.org/3/library/pathlib.html)

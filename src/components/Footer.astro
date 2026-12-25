@@ -1,60 +1,31 @@
 ---
 import { SITE } from '../data/site';
+
+const footerLinks = [
+  { label: 'About', href: '/about/' },
+  { label: 'Templates', href: '/templates/' },
+  { label: 'Changelog', href: '/changelog/' },
+  { label: 'RSS', href: '/rss.xml' },
+  { label: 'Atom', href: '/atom.xml' },
+  { label: 'GitHub', href: SITE.github, external: true },
+];
 ---
 
-<footer class="mt-20 pt-5 border-t border-[var(--border-divider)] flex items-center justify-between text-[12px] text-[var(--text-muted)]">
-  <div>© {SITE.name} {SITE.copyrightYear}</div>
-
-  <div class="flex items-center gap-1">
-    <a
-      href={SITE.github}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="GitHub"
-      title="GitHub (@PyCodeGuru)"
-      class="w-7 h-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-heading)] hover:bg-[var(--social-hover)] transition-colors"
-    >
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-      </svg>
-    </a>
-
-    <a
-      href="/rss.xml"
-      aria-label="RSS Feed"
-      title="RSS 订阅"
-      class="w-7 h-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-heading)] hover:bg-[var(--social-hover)] transition-colors"
-    >
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 11a9 9 0 0 1 9 9" />
-        <path d="M4 4a16 16 0 0 1 16 16" />
-        <circle cx="5" cy="19" r="1.2" fill="currentColor" />
-      </svg>
-    </a>
-
-    <a
-      href="/changelog/"
-      aria-label="Changelog"
-      title="Changelog 更新记录"
-      class="w-7 h-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-heading)] hover:bg-[var(--social-hover)] transition-colors"
-    >
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-        <path d="M3 3v5h5" />
-        <path d="M12 7v5l4 2" />
-      </svg>
-    </a>
-
-    <a
-      href="/about/"
-      aria-label="About Cheng"
-      title="About Me"
-      class="w-7 h-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-heading)] hover:bg-[var(--social-hover)] transition-colors"
-    >
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M20 21a8 8 0 0 0-16 0" />
-      </svg>
-    </a>
+<footer class="mt-16 pt-6 border-t border-[var(--border-divider)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px] text-[var(--text-muted)]">
+  <div class="font-mono-meta text-[12px]">
+    © {SITE.copyrightYear} {SITE.name} · Engineering Reliable AI Agents
   </div>
+
+  <nav aria-label="Footer Navigation" class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+    {footerLinks.map((link) => (
+      <a
+        href={link.href}
+        target={link.external ? '_blank' : undefined}
+        rel={link.external ? 'noopener noreferrer' : undefined}
+        class="text-[var(--text-muted)] hover:text-[var(--text-heading)] no-underline hover:underline underline-offset-4 transition-colors"
+      >
+        {link.label}
+      </a>
+    ))}
+  </nav>
 </footer>
