@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const principles = [
+  {
+    id: 'P01',
+    title: '黄金时段先推进最核心的外部交付',
+    detail: '每天精力最好的前 90 分钟，直接打开最有价值也最有压力的核心文档或代码推进至少 45 分钟，不用整理杂事替代核心进展。',
+  },
+  {
+    id: 'P02',
+    title: '45 分钟先出骨架，不等「准备充分」',
+    detail: '大任务最怕卡在开头。先用 45 分钟搭出「背景 / 数据 / 分类 / 发现 / 风险 / 下一步」6 段式目录，再逐段迭代质量。',
+  },
+  {
+    id: 'P03',
+    title: 'AI Workflow 必须绑定真实交付物',
+    detail: '试用任何新工具、搭任何 Agent，必须明确对应一个真实报告、脚本、测试用例或可复用模板；脱离交付的工具探索立即降级。',
+  },
+  {
+    id: 'P04',
+    title: '没有产出的学习只是信息消费',
+    detail: '每次学习结束必须留下至少一个可复用输出（一段验证代码、一条原则、一张知识卡或一个模板），否则不进知识库。',
+  },
+  {
+    id: 'P05',
+    title: '系统只服务一个核心目标',
+    detail: '无论是笔记系统还是自动化脚手架，新增任何模块前必须写清它服务的唯一目标；目标不清，系统暂停。',
+  },
+  {
+    id: 'P06',
+    title: '复盘必须产出「信号 → 动作」规则',
+    detail: '只写感想的复盘不会改变行为。好的复盘必须落到一句可执行规则：「下次看到 X 信号，就立刻做 Y 动作」。',
+  },
+  {
+    id: 'P07',
+    title: '状态低迷时，先动 5 分钟',
+    detail: '遇到拖延或思路混沌，不靠等灵感。打开目标文件，只写 3 条 bullet 或跑一条最小验证命令，用行动带出状态。',
+  },
+  {
+    id: 'P08',
+    title: '沟通与会议表达先给结构',
+    detail: '同步进展或发起讨论前，先用 3 句话写清「背景 / 结论 / 需要对方决定什么」，把认知负担留给自己，把清晰留给对方。',
+  },
+  {
+    id: 'P09',
+    title: '节点用证据验收，卡住及时带证据求助',
+    detail: '开工前约定好下一动作、完成证据与检查时间；卡住超过 20–30 分钟不要闷头死磕，带上最小复现和已排除项主动对齐。',
+  },
+  {
+    id: 'P10',
+    title: '每天至少留下一个可见输出',
+    detail: '忙完一整天却没有成就感，通常说明核心任务没动。每天锁定 1 个最小可见产物，先交付最小可用版本建立掌控感。',
+  },
+];
+
+const traps = [
+  {
+    trap: '工具沉迷',
+    signal: '配置工具、折腾插件或改样式超过 30 分钟却没有产出',
+    fix: '写下今天要交付的验收标准；写不出来就立刻关掉配置页面。',
+  },
+  {
+    trap: '输入过量、输出不足',
+    signal: '连续收藏超过 3 条资料，但一周内一条都没动手实践',
+    fix: '每周最多精读处理 3 条并转成模板或代码，其余全部归档。',
+  },
+  {
+    trap: '技术探索无收口',
+    signal: '终端跑了几十条命令、开了十几个文件，最后却说不清结论',
+    fix: '强制写完 5 行收口总结（发现 / 证据 / 风险 / 未解 / 下一步）再切换任务。',
+  },
+  {
+    trap: '同时推进过多主目标',
+    signal: '本周计划里超过 3 个同等重要的项目，结果每个都只动了一点',
+    fix: '按 A（All-in）/ B（维护）/ C（自动化）/ D（暂停）强制分级，同一时间只打穿一个 A。',
+  },
+];
+---
+
+<BaseLayout
+  activeNav="principles"
+  title="Operating Principles"
+  description="经过真实工程与学习实践验证的个人原则库与防偏航纠偏清单。"
+>
+  <div class="mb-5">
+    <span class="inline-block px-3.5 py-1 rounded-full border border-[var(--border-warm)] bg-[var(--bg-page)] text-[11px] font-mono-meta font-medium tracking-[0.12em] uppercase text-[var(--text-heading)]">
+      SYSTEM 03 · OPERATING PRINCIPLES
+    </span>
+  </div>
+
+  <div class="editorial-prose">
+    <h1>
+      Operating Principles：<span class="highlight-orange">验证过的工程与执行原则</span>
+    </h1>
+
+    <p>
+      我不相信空洞的鸡汤，只相信在真实工作和学习里反复撞墙后总结出的行动规则。下面这些原则是我日常用来指导工作流设计、技术沟通与个人成长的操作系统。
+    </p>
+
+    <h2>十条核心原则</h2>
+  </div>
+
+  <div class="mt-4 space-y-3">
+    {principles.map((p) => (
+      <div class="p-4 sm:p-5 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)]">
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-mono-meta text-[12px] font-bold text-[var(--accent)]">{p.id}</span>
+          <h3 class="text-[16.5px] font-bold text-[var(--text-heading)] m-0">{p.title}</h3>
+        </div>
+        <p class="mt-1.5 mb-0 text-[15px] leading-[1.68] text-[var(--text-primary)]">{p.detail}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="editorial-prose mt-12">
+    <h2>防偏航陷阱清单（If-Then 纠偏）</h2>
+    <p>
+      好习惯不仅靠自律，更靠提前识别自己最容易踩的坑。一旦出现左侧信号，就立刻执行右侧动作：
+    </p>
+  </div>
+
+  <div class="mt-4 space-y-3">
+    {traps.map((t) => (
+      <div class="p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--bg-page)] shadow-[var(--shadow-1)]">
+        <div class="text-[15px] font-bold text-[var(--text-heading)]">{t.trap}</div>
+        <div class="mt-1.5 text-[14px] text-[var(--text-muted)]">
+          <span class="font-mono-meta uppercase text-[11px] mr-1.5">Signal:</span>
+          {t.signal}
+        </div>
+        <div class="mt-1 text-[14.5px] text-[var(--text-primary)]">
+          <span class="font-mono-meta uppercase text-[11px] text-[var(--accent)] font-bold mr-1.5">Action:</span>
+          {t.fix}
+        </div>
+      </div>
+    ))}
+  </div>
+</BaseLayout>

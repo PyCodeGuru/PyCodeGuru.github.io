@@ -1,0 +1,126 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatShortDate, CATEGORIES } from '../data/site';
+
+interface Props {
+  title: string;
+  posts: CollectionEntry<'posts'>[];
+  activeSlug?: string;
+  showFilter?: boolean;
+}
+
+const { title, posts, activeSlug, showFilter = false } = Astro.props;
+---
+
+<aside
+  class="hidden lg:flex flex-col w-[336px] shrink-0 sticky top-0 h-screen secondary-sidebar-surface z-10"
+  aria-label={title}
+>
+  <!-- Header -->
+  <div class="flex items-center justify-between px-6 pt-6 pb-4">
+    <h2 class="text-[16px] font-bold text-[var(--text-heading)] m-0 tracking-tight">
+      {title}
+    </h2>
+    {showFilter && (
+      <button
+        type="button"
+        id="secondary-filter-toggle"
+        class="p-1.5 rounded-[4px] text-[var(--text-heading)] opacity-75 hover:opacity-100 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+        title="按分类筛选文章"
+        aria-label="Filter posts"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+        </svg>
+      </button>
+    )}
+  </div>
+
+  <!-- Optional Category Filter Pills (for Weekly Notes) -->
+  {showFilter && (
+    <div id="secondary-filter-bar" class="hidden px-6 pb-3 flex-wrap gap-1.5">
+      <button
+        type="button"
+        data-cat-filter="all"
+        class="cat-filter-btn px-2.5 py-1 text-[12px] font-medium rounded-full bg-[var(--pill-active-bg)] text-[var(--pill-active-text)] cursor-pointer transition-colors"
+      >
+        All
+      </button>
+      {Object.values(CATEGORIES).map((cat) => (
+        <button
+          type="button"
+          data-cat-filter={cat.key}
+          class="cat-filter-btn px-2.5 py-1 text-[12px] font-medium rounded-full bg-[var(--bg-page)] border border-[var(--border-warm)] text-[var(--text-heading)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+        >
+          {cat.label}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <!-- Scrollable Post List -->
+  <nav class="flex-1 overflow-y-auto thin-scroll px-3 pb-8 space-y-1">
+    {posts.map((post) => {
+      const isActive = activeSlug === post.id;
+      return (
+        <a
+          href={`/posts/${post.id}/`}
+          data-post-cat={post.data.category}
+          class:list={[
+            'secondary-post-item block px-3.5 py-3 rounded-[4px] transition-colors no-underline',
+            isActive
+              ? 'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)]'
+              : 'text-[var(--text-heading)] hover:bg-[var(--surface-hover)]',
+          ]}
+          aria-current={isActive ? 'page' : undefined}
+        >
+          <div class="text-[15px] leading-[1.4] font-medium">
+            {post.data.title}
+          </div>
+          <div
+            class:list={[
+              'mt-1.5 text-[12px] font-normal',
+              isActive ? 'text-[var(--pill-active-muted)]' : 'text-[var(--text-muted)]',
+            ]}
+          >
+            {formatShortDate(post.data.pubDate)}
+          </div>
+        </a>
+      );
+    })}
+  </nav>
+</aside>
+
+{showFilter && (
+  <script is:inline>
+    (function () {
+      const toggle = document.getElementById('secondary-filter-toggle');
+      const bar = document.getElementById('secondary-filter-bar');
+      if (!toggle || !bar) return;
+
+      toggle.addEventListener('click', () => {
+        bar.classList.toggle('hidden');
+        bar.classList.toggle('flex');
+      });
+
+      const buttons = bar.querySelectorAll('.cat-filter-btn');
+      const items = document.querySelectorAll('.secondary-post-item');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-cat-filter');
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'cat-filter-btn px-2.5 py-1 text-[12px] font-medium rounded-full bg-[var(--pill-active-bg)] text-[var(--pill-active-text)] cursor-pointer transition-colors'
+              : 'cat-filter-btn px-2.5 py-1 text-[12px] font-medium rounded-full bg-[var(--bg-page)] border border-[var(--border-warm)] text-[var(--text-heading)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors';
+          });
+          items.forEach((item) => {
+            const itemCat = item.getAttribute('data-post-cat');
+            item.style.display = cat === 'all' || itemCat === cat ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+)}

@@ -1,0 +1,293 @@
+---
+import '../styles/global.css';
+import type { CollectionEntry } from 'astro:content';
+import PrimarySidebar from '../components/PrimarySidebar.astro';
+import SecondarySidebar from '../components/SecondarySidebar.astro';
+import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
+import SignatureLogo from '../components/SignatureLogo.astro';
+import NavIcon from '../components/NavIcon.astro';
+import {
+  SITE,
+  NAV_PRIMARY,
+  NAV_SYSTEMS,
+  NAV_ARTICLES,
+  NAV_RESOURCES,
+  formatShortDate,
+} from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav: string;
+  secondarySidebar?: {
+    title: string;
+    posts: CollectionEntry<'posts'>[];
+    activeSlug?: string;
+    showFilter?: boolean;
+  };
+  hideFooter?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  activeNav,
+  secondarySidebar,
+  hideFooter = false,
+} = Astro.props;
+
+const pageTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
+const canonicalURL = new URL(Astro.url.pathname, SITE.url);
+
+const mobileGroups = [
+  { title: null, items: NAV_PRIMARY },
+  { title: 'Systems', items: NAV_SYSTEMS },
+  { title: 'Articles', items: NAV_ARTICLES },
+  { title: 'Resources', items: NAV_RESOURCES },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+
+    <!-- Fonts matching jeffsu.org (Outfit + Roboto Mono + Nanum Pen Script + Noto Sans SC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+SC:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Anti-FOUC Theme Init -->
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('cheng-theme') || 'auto';
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = stored === 'dark' || (stored === 'auto' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.dataset.themeMode = stored;
+      })();
+    </script>
+  </head>
+
+  <body class="bg-[var(--bg-page)] text-[var(--text-primary)] antialiased">
+    <!-- Mobile Top Header (<1024px) -->
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-[var(--surface-cream)]/95 backdrop-blur-sm border-b border-[var(--border-warm)]">
+      <a href="/" class="inline-flex items-center text-[var(--text-heading)]" aria-label="Cheng Home">
+        <SignatureLogo class="h-7 w-auto" />
+      </a>
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          data-open-search
+          aria-label="Search"
+          class="p-2 rounded-[4px] text-[var(--text-heading)] hover:bg-[var(--surface-hover)] cursor-pointer"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="mobile-menu-open"
+          aria-label="Open Menu"
+          class="p-2 rounded-[4px] text-[var(--text-heading)] hover:bg-[var(--surface-hover)] cursor-pointer"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Slide-Over Drawer -->
+    <div id="mobile-drawer" class="lg:hidden fixed inset-0 z-40 hidden">
+      <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-black/40"></div>
+      <div class="relative w-[300px] max-w-[85vw] h-full bg-[var(--surface-cream)] border-r border-[var(--border-warm)] flex flex-col p-5 overflow-y-auto thin-scroll">
+        <div class="flex items-center justify-between mb-5">
+          <a href="/" class="text-[var(--text-heading)]"><SignatureLogo class="h-8 w-auto" /></a>
+          <button type="button" id="mobile-menu-close" class="p-1.5 rounded-[4px] text-[var(--text-heading)] hover:bg-[var(--surface-hover)]" aria-label="Close Menu">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="flex-1 space-y-5">
+          {mobileGroups.map((group) => (
+            <div>
+              {group.title && (
+                <h3 class="px-2.5 mb-1.5 text-[13px] font-medium text-[var(--text-section-label)]">{group.title}</h3>
+              )}
+              <ul class="space-y-0.5 list-none p-0 m-0">
+                {group.items.map((item) => {
+                  const isActive = activeNav === item.key;
+                  return (
+                    <li>
+                      <a
+                        href={item.href}
+                        class:list={[
+                          'flex items-center gap-3 px-2.5 py-2 rounded-[4px] text-[15px] font-medium no-underline',
+                          isActive
+                            ? 'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)]'
+                            : 'text-[var(--text-heading)] hover:bg-[var(--surface-hover)]',
+                        ]}
+                      >
+                        <NavIcon name={item.icon} class="w-[18px] h-[18px] shrink-0" />
+                        <span>{item.label}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div class="mt-6 pt-3">
+          <div class="theme-switcher relative grid grid-cols-3 p-[3px] rounded-[6px] bg-[var(--border-warm)] dark:bg-[#191826] text-[13px] font-medium">
+            <span class="theme-indicator pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] w-[calc((100%-6px)/3)] rounded-[4px] bg-[var(--bg-page)] dark:bg-[#3D3C48] shadow-xs transition-transform duration-200 ease-out"></span>
+            <button type="button" data-theme-btn="light" class="relative z-10 py-1.5 text-center text-[var(--text-heading)]">Light</button>
+            <button type="button" data-theme-btn="dark" class="relative z-10 py-1.5 text-center text-[var(--text-heading)]">Dark</button>
+            <button type="button" data-theme-btn="auto" class="relative z-10 py-1.5 text-center text-[var(--text-heading)]">Auto</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop 2-Column or 3-Column Shell -->
+    <div class="flex min-h-screen w-full">
+      <PrimarySidebar activeNav={activeNav} hasSecondarySidebar={Boolean(secondarySidebar)} />
+
+      {secondarySidebar && (
+        <SecondarySidebar
+          title={secondarySidebar.title}
+          posts={secondarySidebar.posts}
+          activeSlug={secondarySidebar.activeSlug}
+          showFilter={secondarySidebar.showFilter}
+        />
+      )}
+
+      <main id="main-content" class="flex-1 min-w-0 px-5 sm:px-8 lg:px-10 py-10 lg:py-20">
+        <!-- Mobile collapsible post list when secondary sidebar exists -->
+        {secondarySidebar && secondarySidebar.posts.length > 0 && (
+          <details class="lg:hidden max-w-[660px] mx-auto mb-8 rounded-[6px] sidebar-surface overflow-hidden">
+            <summary class="px-4 py-3 text-[14px] font-bold text-[var(--text-heading)] cursor-pointer select-none flex items-center justify-between">
+              <span>{secondarySidebar.title}（{secondarySidebar.posts.length} 篇）</span>
+              <span class="text-[12px] font-normal text-[var(--text-muted)]">展开目录</span>
+            </summary>
+            <div class="px-2 pb-2 space-y-0.5 border-t border-[var(--border-warm)] pt-2">
+              {secondarySidebar.posts.map((post) => (
+                <a
+                  href={`/posts/${post.id}/`}
+                  class:list={[
+                    'flex items-center justify-between gap-3 px-3 py-2 rounded-[4px] text-[14px] no-underline',
+                    secondarySidebar.activeSlug === post.id
+                      ? 'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)] font-semibold'
+                      : 'text-[var(--text-heading)] hover:bg-[var(--surface-hover)]',
+                  ]}
+                >
+                  <span class="truncate">{post.data.title}</span>
+                  <span class="shrink-0 text-[12px] opacity-60">{formatShortDate(post.data.pubDate)}</span>
+                </a>
+              ))}
+            </div>
+          </details>
+        )}
+
+        <div class="max-w-[660px] mx-auto">
+          <slot />
+          {!hideFooter && <Footer />}
+        </div>
+      </main>
+    </div>
+
+    <SearchModal />
+
+    <!-- Theme Switcher, Mobile Drawer & Code Copy Runtime -->
+    <script is:inline>
+      (function () {
+        const modes = ['light', 'dark', 'auto'];
+        const mql = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function applyTheme(mode) {
+          localStorage.setItem('cheng-theme', mode);
+          document.documentElement.dataset.themeMode = mode;
+          const isDark = mode === 'dark' || (mode === 'auto' && mql.matches);
+          document.documentElement.classList.toggle('dark', isDark);
+
+          const idx = Math.max(0, modes.indexOf(mode));
+          document.querySelectorAll('.theme-indicator').forEach((el) => {
+            el.style.transform = `translateX(${idx * 100}%)`;
+          });
+        }
+
+        const initial = localStorage.getItem('cheng-theme') || 'auto';
+        applyTheme(initial);
+
+        document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyTheme(btn.getAttribute('data-theme-btn'));
+          });
+        });
+
+        mql.addEventListener('change', () => {
+          if ((localStorage.getItem('cheng-theme') || 'auto') === 'auto') {
+            applyTheme('auto');
+          }
+        });
+
+        // Mobile drawer
+        const drawer = document.getElementById('mobile-drawer');
+        const openBtn = document.getElementById('mobile-menu-open');
+        const closeBtn = document.getElementById('mobile-menu-close');
+        const backdrop = document.getElementById('mobile-drawer-backdrop');
+        if (drawer && openBtn && closeBtn && backdrop) {
+          const toggle = (show) => drawer.classList.toggle('hidden', !show);
+          openBtn.addEventListener('click', () => toggle(true));
+          closeBtn.addEventListener('click', () => toggle(false));
+          backdrop.addEventListener('click', () => toggle(false));
+        }
+
+        // Enhance code blocks with copy button
+        document.querySelectorAll('.editorial-prose pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-[11px] font-mono-meta rounded-[4px] bg-[var(--bg-page)]/90 border border-[var(--border-warm)] text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer transition-colors';
+          btn.textContent = 'Copy';
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied!';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch {}
+          });
+          pre.appendChild(btn);
+        });
+      })();
+    </script>
+  </body>
+</html>

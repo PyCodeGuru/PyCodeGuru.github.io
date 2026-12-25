@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../data/site';
+
+const meta = CATEGORIES.workflows;
+const posts = (await getCollection('posts', ({ data }) => data.category === 'workflows')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  activeNav="workflows"
+  title={meta.label}
+  description={meta.description}
+  secondarySidebar={{
+    title: meta.sidebarTitle,
+    posts,
+  }}
+>
+  <div class="editorial-prose">
+    <h1>Workflows</h1>
+
+    <p>
+      高杠杆工程师与普通执行者的分水岭，在于<strong>是否把一次性的辛苦排查，沉淀成下一次一键复用的工作流</strong>。这个专栏记录我如何把复杂验证、技术写作和日常协作拆解成清晰、低摩擦的自动化流水线。
+    </p>
+
+    <p>推荐从下面几篇实战笔记入手：</p>
+
+    <ul>
+      <li>
+        <a href="/posts/five-step-engineering-workflow/">五步工程工作流：问题 → 数据 → 分类 → 报告 → 模板</a> — 我处理复杂技术调查与交付的通用主干框架。
+      </li>
+      <li>
+        <a href="/posts/45-minute-skeleton-method/">45 分钟先出骨架：用结构化表达加速技术报告</a> — 如何在不等待「完美准备」的情况下快速建立掌控感。
+      </li>
+      <li>
+        <a href="/templates/">可复用工程模板库</a> — 直接复制就能用的骨架与 Prompt 模板。
+      </li>
+    </ul>
+
+    <h2>Principle 1: 先分清「目标」和「过程」</h2>
+    <p>
+      自动化最常见的失败，是把脆弱的手工点击过程照搬成脚本。设计工作流前，先明确最终要交付的<strong>验收产物（Goal）</strong>是什么，再决定哪些步骤用确定性脚本、哪些步骤交给 AI 辅助。
+    </p>
+
+    <h2>Principle 2: 每次探索必须有收口</h2>
+    <p>
+      命令敲了一堆、文件建了一堆，却没有留下可复用的结论，是最隐蔽的效率黑洞。强制在每次探索结束时写一份 <strong>5 行 Summary（发现 / 证据 / 风险 / 未解 / 下一步）</strong>，能把零散尝试变成复利资产。
+    </p>
+  </div>
+</BaseLayout>

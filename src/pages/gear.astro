@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const stacks = [
+  {
+    group: 'AI Agents & Coding',
+    items: [
+      {
+        name: 'Antigravity / Claude Code',
+        role: '主力 AI 编程与多 Agent 协作环境',
+        note: '用于重构代码、搭自动化脚本、运行本地测试与跨设备远程接力。原则是把规范尽量写进 linter/测试，不靠超长 Prompt 硬撑。',
+      },
+      {
+        name: 'NotebookLM',
+        role: '长资料消化与通勤播客式学习',
+        note: '把长篇论文、技术书籍或专题笔记喂进去做针对性问答与音频复盘，非常适合把通勤碎片时间变成结构化输入。',
+      },
+    ],
+  },
+  {
+    group: 'Knowledge & Publishing',
+    items: [
+      {
+        name: 'Notion',
+        role: 'Personal Learning OS 长期状态库',
+        note: '存放目标主线、原则库、资料库（Resource Inbox）与个人知识库（Knowledge Base），只留经过筛选和高价值的长期资产。',
+      },
+      {
+        name: 'GitHub + Astro',
+        role: '代码沉淀与个人博客发布引擎',
+        note: '纯 Markdown 写作，推送到 main 分支由 GitHub Actions 自动构建并发布到 cheng-dev.loc.cc，零维护心智负担。',
+      },
+      {
+        name: 'Obsidian',
+        role: '本地 Markdown 草稿与工作触发式检索',
+        note: '降级为任务触发式使用，不再花时间折腾复杂双向链接插件，回归纯文本的速度与可控性。',
+      },
+    ],
+  },
+  {
+    group: 'Engineering & Hardware',
+    items: [
+      {
+        name: 'Python + pytest + ruff',
+        role: '自动化与可靠工程三件套',
+        note: '所有复用超过 3 次的自动化脚本，都补齐类型标注、静态检查和最小单元测试，确保三个月后还能放心跑通。',
+      },
+      {
+        name: 'Mac mini + iPhone Remote Control',
+        role: '常驻本地工作站 + 移动端随时接管',
+        note: 'Mac mini 作为本地环境与自动化宿主常驻运行，外出时通过移动端查看任务进度、审阅产出与触发归档。',
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  activeNav="gear"
+  title="Gear & Stack"
+  description="Cheng 日常使用的 AI Agent、知识管理、Python 工程与跨设备协作工具栈。"
+>
+  <div class="editorial-prose">
+    <h1>Gear &amp; Stack</h1>
+    <p>
+      我不追求工具越多越好——相反，过去一年我做的最重要的优化之一，就是<strong>把低频工具降级为任务触发式使用，只保留真正融入日常交付的少数主力工具</strong>。
+    </p>
+    <p>以下是目前仍在高频运转的软硬件组合：</p>
+  </div>
+
+  <div class="mt-8 space-y-10">
+    {stacks.map((section) => (
+      <section>
+        <h2 class="text-[20px] font-bold text-[var(--text-heading)] mb-3.5 pb-2 border-b border-[var(--border-divider)]">
+          {section.group}
+        </h2>
+        <div class="space-y-3">
+          {section.items.map((item) => (
+            <div class="p-4 sm:p-5 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)]">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div class="text-[16px] font-bold text-[var(--text-heading)]">{item.name}</div>
+                <span class="font-mono-meta text-[12px] text-[var(--accent)]">{item.role}</span>
+              </div>
+              <p class="mt-2 mb-0 text-[15px] leading-[1.68] text-[var(--text-primary)]">{item.note}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

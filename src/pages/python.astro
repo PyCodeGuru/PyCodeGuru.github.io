@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../data/site';
+
+const meta = CATEGORIES.python;
+const posts = (await getCollection('posts', ({ data }) => data.category === 'python')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  activeNav="python"
+  title={meta.label}
+  description={meta.description}
+  secondarySidebar={{
+    title: meta.sidebarTitle,
+    posts,
+  }}
+>
+  <div class="editorial-prose">
+    <h1>Python &amp; Dev</h1>
+
+    <p>
+      Python 是我把想法变成自动化工具的首选粘合剂——也是我这个博客最初名字 <code>PyCodeGuru</code> 的由来。在 AI 辅助编程时代，写代码的速度变快了十倍，但<strong>把脚本做成可测试、可观测、能从失败中恢复的可靠软件</strong>，反而比以往更加重要。
+    </p>
+
+    <p>这个专栏收录我的 Python 工程化实践，也保留并精修了博客早期的入门笔记：</p>
+
+    <ul>
+      <li>
+        <a href="/posts/reliable-python-engineering-basics/">Python 可靠工程起步：从一次性脚本到可维护自动化工具</a> — 结构、类型、测试与日志最小实践。
+      </li>
+      <li>
+        <a href="/posts/markdown-technical-writing-guide/">十分钟掌握高可读性 Markdown 技术写作规范</a> — 面向工程师的技术文档写作参考。
+      </li>
+      <li>
+        <a href="/posts/python-first-lesson-roadmap/">Python 第一课：工程师视角的自动化学习路线</a> — 博客起点的升级重制版。
+      </li>
+    </ul>
+
+    <h2>Principle 1: 先跑通最小闭环，再补齐护栏</h2>
+    <p>
+      不要在第一行代码就过度设计架构；但只要一个脚本将被使用超过三次，就立刻给它加上清晰的参数入口、类型标注和 3 个关键路径的 <code>pytest</code> 测试。
+    </p>
+  </div>
+</BaseLayout>

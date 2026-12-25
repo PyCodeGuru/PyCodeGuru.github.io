@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SubscribeBar from '../components/SubscribeBar.astro';
+
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  activeNav="weekly"
+  title="Weekly Notes"
+  description="每周一篇可直接落地的 AI 工作流与工程实践笔记。"
+  secondarySidebar={{
+    title: 'Weekly Notes',
+    posts: allPosts,
+    showFilter: true,
+  }}
+>
+  <!-- Pill badge modeled on jeffsu.org/newsletter/ -->
+  <div class="mb-5">
+    <span class="inline-block px-3.5 py-1 rounded-full border border-[var(--border-warm)] bg-[var(--bg-page)] text-[11px] font-mono-meta font-medium tracking-[0.12em] uppercase text-[var(--text-heading)] shadow-2xs">
+      WEEKLY NOTES
+    </span>
+  </div>
+
+  <!-- Highlighted H1 -->
+  <h1 class="text-[30px] lg:text-[38px] leading-[1.22] font-bold text-[var(--text-heading)] tracking-tight m-0">
+    每周沉淀一条 <span class="highlight-orange">真正可落地的 AI 与工程实践</span>（不追噪音）
+  </h1>
+
+  <!-- Clean stack icon row (like Jeff Su's tool row) -->
+  <div class="mt-6 flex flex-wrap items-center gap-4 text-[var(--text-heading)]">
+    <span title="AI Agents" class="inline-flex items-center justify-center w-8 h-8 rounded-[7px] bg-[var(--surface-cream)] border border-[var(--border-warm)] text-[#FF8906]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" /></svg>
+    </span>
+    <span title="Python" class="inline-flex items-center justify-center w-8 h-8 rounded-[7px] bg-[var(--surface-cream)] border border-[var(--border-warm)] text-[#3776AB] font-mono-meta text-[12px] font-bold">
+      Py
+    </span>
+    <span title="Terminal & CLI" class="inline-flex items-center justify-center w-8 h-8 rounded-[7px] bg-[var(--surface-cream)] border border-[var(--border-warm)]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg>
+    </span>
+    <span title="Notion Knowledge Base" class="inline-flex items-center justify-center w-8 h-8 rounded-[7px] bg-[var(--surface-cream)] border border-[var(--border-warm)] font-bold text-[13px]">
+      N
+    </span>
+    <span title="GitHub" class="inline-flex items-center justify-center w-8 h-8 rounded-[7px] bg-[var(--surface-cream)] border border-[var(--border-warm)]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" /></svg>
+    </span>
+    <span title="Workflow Pipelines" class="inline-flex items-center justify-center w-8 h-8 rounded-[7px] bg-[var(--surface-cream)] border border-[var(--border-warm)] text-[#10B981]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></svg>
+    </span>
+    <span title="RSS" class="inline-flex items-center justify-center w-8 h-8 rounded-[7px] bg-[var(--surface-cream)] border border-[var(--border-warm)] text-[#FF8906]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 11a9 9 0 0 1 9 9" /><path d="M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1.2" fill="currentColor" /></svg>
+    </span>
+  </div>
+
+  <!-- Warm gradient signup / RSS card -->
+  <SubscribeBar variant="card" />
+
+  <!-- Core focus matrix card (matching Jeff Su's white shadowed trust card) -->
+  <div class="rounded-[12px] border border-[var(--border-warm)] bg-[var(--bg-page)] shadow-[var(--shadow-1)] p-6 my-8">
+    <div class="text-center font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] mb-5">
+      FOUR CORE TRACKS · 长期聚焦的四条主线
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+      <a href="/ai/" class="p-3 rounded-[8px] hover:bg-[var(--surface-hover)] transition-colors no-underline">
+        <div class="text-[14px] font-bold text-[var(--text-heading)]">AI &amp; Agents</div>
+        <div class="text-[12px] text-[var(--text-muted)] mt-0.5">评测与确定性护栏</div>
+      </a>
+      <a href="/workflows/" class="p-3 rounded-[8px] hover:bg-[var(--surface-hover)] transition-colors no-underline">
+        <div class="text-[14px] font-bold text-[var(--text-heading)]">Workflows</div>
+        <div class="text-[12px] text-[var(--text-muted)] mt-0.5">五步工程流水线</div>
+      </a>
+      <a href="/learning-os/" class="p-3 rounded-[8px] hover:bg-[var(--surface-hover)] transition-colors no-underline">
+        <div class="text-[14px] font-bold text-[var(--text-heading)]">Learning OS</div>
+        <div class="text-[12px] text-[var(--text-muted)] mt-0.5">从收藏到知识资产</div>
+      </a>
+      <a href="/python/" class="p-3 rounded-[8px] hover:bg-[var(--surface-hover)] transition-colors no-underline">
+        <div class="text-[14px] font-bold text-[var(--text-heading)] whitespace-nowrap">Python &amp; Dev</div>
+        <div class="text-[12px] text-[var(--text-muted)] mt-0.5">可靠软件工程</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="editorial-prose mt-8">
+    <h2>只写「用得上」的工程笔记</h2>
+    <p>
+      AI 领域每天都有几十条新工具发布和标题党新闻。如果把时间花在追逐工具更新上，很容易陷入「收藏了 100 篇，但下周工作方式毫无变化」的陷阱。
+    </p>
+    <p>
+      因此，左侧列表里的每一篇 <strong>Weekly Notes</strong> 都必须满足三个自检标准：
+    </p>
+    <ul>
+      <li><strong>绑定真实问题或交付物</strong>：不是空谈概念，而是解决具体的工程验证、数据分析或个人学习瓶颈。</li>
+      <li><strong>包含可复现步骤与验收标准</strong>：读完就能照着做一遍最小实验，而不是只收获「好像很有道理」。</li>
+      <li><strong>诚实写出边界与反例</strong>：任何方法都有适用范围，明确什么时候不该用，比吹嘘万能更有价值。</li>
+    </ul>
+    <p>
+      你可以点击左侧列表右上角的漏斗图标按主题筛选历史文章，也可以随时按 <code>⌘K</code> 搜索全站。
+    </p>
+  </div>
+</BaseLayout>

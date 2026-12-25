@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  activeNav="system-workflow"
+  title="AI Workflow Playbook"
+  description="五步工程工作流与确定性 Agent 护栏实战手册：问题 → 数据 → 分类 → 报告 → 模板。"
+>
+  <div class="mb-5">
+    <span class="inline-block px-3.5 py-1 rounded-full border border-[var(--border-warm)] bg-[var(--bg-page)] text-[11px] font-mono-meta font-medium tracking-[0.12em] uppercase text-[var(--text-heading)]">
+      SYSTEM 02 · WORKFLOW PLAYBOOK
+    </span>
+  </div>
+
+  <div class="editorial-prose">
+    <h1>
+      AI Workflow Playbook：<span class="highlight-orange">把复杂工程问题变成可复用流水线</span>
+    </h1>
+
+    <p>
+      很多工程师用 AI 停留在「临时问一句、粘贴一段报错」的零散阶段。这套 Playbook 记录我如何把重复出现的工程验证、数据分析和跨团队汇报，升级为稳定、可复现的 AI 协作工作流。
+    </p>
+
+    <h2>核心主干：五步工作流</h2>
+
+    <div class="my-6 space-y-3 not-prose">
+      {[
+        {
+          step: '01',
+          name: '问题（Problem）',
+          desc: '用 1 句话定义业务或工程目标、受众对象和最小完成标准，避免在模糊需求上空转。',
+        },
+        {
+          step: '02',
+          name: '数据（Data）',
+          desc: '收集可验证的原始日志、指标或案例，让脚本先清洗与结构化，而不是把原始噪音整段塞给 LLM。',
+        },
+        {
+          step: '03',
+          name: '分类（Classification）',
+          desc: '把高频现象聚类归因，区分已知模式、偶发异常与待深挖根因，建立清晰的证据索引。',
+        },
+        {
+          step: '04',
+          name: '报告（Report）',
+          desc: '45 分钟内先输出「背景 / 数据 / 分类 / 发现 / 风险 / 下一步」6 段式骨架，再按重要性补齐细节。',
+        },
+        {
+          step: '05',
+          name: '模板（Template）',
+          desc: '任务交付后花 15 分钟把脚本、Prompt 和验收清单抽离成 Skill 或模板，让下一次耗时直接砍半。',
+        },
+      ].map((item) => (
+        <div class="flex items-start gap-4 p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)]">
+          <span class="font-mono-meta text-[13px] font-bold text-[var(--accent)] pt-0.5 shrink-0">{item.step}</span>
+          <div>
+            <div class="text-[16px] font-bold text-[var(--text-heading)]">{item.name}</div>
+            <p class="mt-1 mb-0 text-[14.5px] leading-[1.6] text-[var(--text-primary)]">{item.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <h2>让 AI Agent 稳定产出的三道护栏</h2>
+    <ol>
+      <li>
+        <strong>先复述再动手（Check-back）</strong>：派发复杂任务前，把目标、约束、工具与验收方式一次讲清，让 Agent 用自己的话复述确认，消除理解偏差。
+      </li>
+      <li>
+        <strong>确定性校验优先</strong>：能用 Python 静态检查、Schema 校验、单元测试兜底的规则，绝不只靠 Prompt 口头叮嘱。
+      </li>
+      <li>
+        <strong>可观测与最小复现</strong>：记录关键中间产物与失败现场，用小规模 Golden Cases 定期回归验证工作流是否退化。
+      </li>
+    </ol>
+
+    <p>
+      深入阅读：
+      <a href="/posts/five-step-engineering-workflow/">五步工程工作流详解</a> ·
+      <a href="/posts/deterministic-guardrails-for-agents/">让代码替 Agent 把关</a> ·
+      <a href="/posts/agent-evaluation-mindset/">构建可靠 AI Agent 的评测思维</a>
+    </p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const logs = [
+  {
+    date: 'Dec 2026',
+    version: 'v2.0',
+    title: '全新架构重构：从 Hexo 升级为 Astro 极简编辑风个人网站',
+    items: [
+      '深度参考 jeffsu.org 设计系统，全面重构为暖米白侧边栏 + 660px 高可读正文 + 三栏专栏/文章阅读布局。',
+      '确立四条核心专栏主线：AI & Agents、Workflows、Learning OS、Python & Dev，以及三大公开系统页。',
+      '新增 Light / Dark / Auto 三态主题切换、全站 ⌘K 实时搜索、Weekly Notes 分类筛选、代码一键复制与 RSS 订阅。',
+      '切换为 GitHub Actions 自动构建部署到 cheng-dev.loc.cc，写完 Markdown 推送即上线。',
+    ],
+  },
+  {
+    date: 'Q4 2026',
+    version: 'System',
+    title: 'Personal Learning OS 成型与原则库 v2.0',
+    items: [
+      '跑通从 X 收藏自动抓取 → Notion 资料库/知识库建卡 → GitHub 同步归档的端到端个人学习闭环。',
+      '沉淀「五步工程工作流（问题 → 数据 → 分类 → 报告 → 模板）」与 10 条核心工程原则。',
+    ],
+  },
+  {
+    date: 'Sep 2024',
+    version: 'v1.0',
+    title: '博客起步：The Journey of PyGuru 上线',
+    items: [
+      '使用 Hexo + Ayer 主题搭建首版个人技术博客，写下 Python 第一课与 Markdown 语法笔记。',
+      '绑定自定义域名 cheng-dev.loc.cc，开启公开技术记录之旅。',
+    ],
+  },
+];
+---
+
+<BaseLayout
+  activeNav="changelog"
+  title="Changelog"
+  description="cheng-dev.loc.cc 站点与个人系统的演进更新日志。"
+>
+  <div class="editorial-prose">
+    <h1>Changelog</h1>
+    <p>记录这个个人网站、工作流系统与公开写作方向的关键演进节点。</p>
+  </div>
+
+  <div class="mt-8 space-y-8">
+    {logs.map((entry) => (
+      <section class="relative pl-6 border-l border-[var(--border-warm)]">
+        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+        <div class="flex items-center gap-2.5 mb-1">
+          <span class="font-mono-meta text-[12px] text-[var(--text-muted)]">{entry.date}</span>
+          <span class="font-mono-meta text-[11px] px-2 py-0.5 rounded-[4px] bg-[var(--surface-cream)] border border-[var(--border-warm)] text-[var(--accent)] font-medium">
+            {entry.version}
+          </span>
+        </div>
+        <h2 class="text-[19px] font-bold text-[var(--text-heading)] m-0 mb-2.5">{entry.title}</h2>
+        <ul class="m-0 pl-5 space-y-1.5 text-[15.5px] leading-[1.7] text-[var(--text-primary)] list-disc">
+          {entry.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

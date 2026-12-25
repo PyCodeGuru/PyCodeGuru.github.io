@@ -1,0 +1,98 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES, formatFullDate } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const categoryMeta = CATEGORIES[post.data.category];
+const categoryPosts = (
+  await getCollection('posts', ({ data }) => data.category === post.data.category)
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const currentIdx = categoryPosts.findIndex((p) => p.id === post.id);
+const prevPost = currentIdx < categoryPosts.length - 1 ? categoryPosts[currentIdx + 1] : null;
+const nextPost = currentIdx > 0 ? categoryPosts[currentIdx - 1] : null;
+---
+
+<BaseLayout
+  activeNav={post.data.category}
+  title={post.data.title}
+  description={post.data.description}
+  secondarySidebar={{
+    title: categoryMeta.sidebarTitle,
+    posts: categoryPosts,
+    activeSlug: post.id,
+  }}
+>
+  <article>
+    <!-- Muted metadata header modeled exactly on jeffsu.org (14px, 40% charcoal) -->
+    <div class="mb-3 flex flex-wrap items-center gap-2 text-[14px] text-[var(--text-section-label)] font-medium">
+      <time datetime={post.data.pubDate.toISOString()}>{formatFullDate(post.data.pubDate)}</time>
+      <span>|</span>
+      <a
+        href={categoryMeta.href}
+        class="text-[var(--text-section-label)] hover:text-[var(--accent)] no-underline transition-colors"
+      >
+        {categoryMeta.label}
+      </a>
+      <span>·</span>
+      <span class="font-mono-meta text-[12px]">{post.data.readingTime}</span>
+    </div>
+
+    <div class="editorial-prose">
+      <h1>{post.data.title}</h1>
+      <Content />
+    </div>
+
+    <!-- Tags -->
+    {post.data.tags.length > 0 && (
+      <div class="mt-10 pt-6 border-t border-[var(--border-divider)] flex flex-wrap items-center gap-2">
+        {post.data.tags.map((tag) => (
+          <span class="font-mono-meta text-[12px] px-2.5 py-1 rounded-[5px] bg-[var(--surface-cream)] border border-[var(--border-warm)] text-[var(--text-muted)]">
+            #{tag}
+          </span>
+        ))}
+      </div>
+    )}
+
+    <!-- Prev / Next in same category -->
+    {(prevPost || nextPost) && (
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {prevPost ? (
+          <a
+            href={`/posts/${prevPost.id}/`}
+            class="block p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)] hover:bg-[var(--surface-hover)] transition-colors no-underline"
+          >
+            <div class="font-mono-meta text-[11px] text-[var(--text-muted)] uppercase">← Previous</div>
+            <div class="mt-1 text-[14px] font-semibold text-[var(--text-heading)] line-clamp-2">
+              {prevPost.data.title}
+            </div>
+          </a>
+        ) : (
+          <div></div>
+        )}
+        {nextPost && (
+          <a
+            href={`/posts/${nextPost.id}/`}
+            class="block p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)] hover:bg-[var(--surface-hover)] transition-colors no-underline text-right"
+          >
+            <div class="font-mono-meta text-[11px] text-[var(--text-muted)] uppercase">Next →</div>
+            <div class="mt-1 text-[14px] font-semibold text-[var(--text-heading)] line-clamp-2">
+              {nextPost.data.title}
+            </div>
+          </a>
+        )}
+      </div>
+    )}
+  </article>
+</BaseLayout>

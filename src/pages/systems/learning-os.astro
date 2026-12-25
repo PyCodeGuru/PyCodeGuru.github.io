@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  activeNav="system-learning-os"
+  title="Personal Learning OS"
+  description="把碎片化信息输入转化为结构化知识资产与 GitHub 沉淀的个人智能学习系统。"
+>
+  <div class="mb-5">
+    <span class="inline-block px-3.5 py-1 rounded-full border border-[var(--border-warm)] bg-[var(--bg-page)] text-[11px] font-mono-meta font-medium tracking-[0.12em] uppercase text-[var(--text-heading)]">
+      SYSTEM 01 · LEARNING OS
+    </span>
+  </div>
+
+  <div class="editorial-prose">
+    <h1>
+      Personal Learning OS：<span class="highlight-orange">让每一次学习都留下可复用产出</span>
+    </h1>
+
+    <div class="warm-card rounded-[10px] p-5 sm:p-6 my-7">
+      <p class="!m-0 text-[16px] leading-[1.7] text-[var(--text-heading)]">
+        <strong>核心信条：</strong>资料库保存的是「别人说过什么」，知识库保存的才是「你真正理解了什么」。AI 负责承担重复性的抓取、筛选与初稿工作，人负责判断、实践与确认。
+      </p>
+    </div>
+
+    <h2>为什么需要一套 Learning OS？</h2>
+    <p>
+      在 AI 信息爆炸的时代，真正稀缺的不是资料，而是<strong>筛选标准</strong>和<strong>从输入到应用的转化率</strong>。我曾长期陷在「收藏很多高质量推文与论文，却从未在真实项目里用起来」的循环里。
+    </p>
+    <p>
+      为此，我围绕三个硬约束搭建了这套轻量级个人学习操作系统：
+    </p>
+    <ul>
+      <li><strong>不增加额外整理负担</strong>：AI 自动完成抓取、去重与初步摘要，工作日学习时间控制在 30–45 分钟内。</li>
+      <li><strong>价值驱动筛选</strong>：每一条输入都按个人当前 90 天主线（目标相关性、实践价值、可信度、知识增量、长期复用性、时间 ROI）评估，纯资讯与情绪帖直接降权。</li>
+      <li><strong>AI 草稿 ≠ 已掌握</strong>：AI 生成的知识卡默认标记为「AI 草稿」，只有经过本人阅读、批注或跑通最小实验后，才升级为确认掌握。</li>
+    </ul>
+
+    <h2>四步运转闭环</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-6 not-prose">
+      <div class="p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)]">
+        <div class="font-mono-meta text-[11px] text-[var(--accent)] font-medium uppercase">Step 01 · Capture</div>
+        <div class="mt-1 text-[16px] font-bold text-[var(--text-heading)]">低摩擦采集</div>
+        <p class="mt-1.5 text-[14px] leading-[1.6] text-[var(--text-primary)] m-0">
+          看到值得精读的技术长文或开源项目，只发一条链接交给本地自动化工具抓取原文与配图，不手动复制粘贴。
+        </p>
+      </div>
+
+      <div class="p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)]">
+        <div class="font-mono-meta text-[11px] text-[var(--accent)] font-medium uppercase">Step 02 · Curate</div>
+        <div class="mt-1 text-[16px] font-bold text-[var(--text-heading)]">按目标主线评估</div>
+        <p class="mt-1.5 text-[14px] leading-[1.6] text-[var(--text-primary)] m-0">
+          对照 S / A / B 级个人学习配置（AI Agent、工作流自动化、Python 工程），决定是速读归档、精读建卡，还是直接动手实验。
+        </p>
+      </div>
+
+      <div class="p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)]">
+        <div class="font-mono-meta text-[11px] text-[var(--accent)] font-medium uppercase">Step 03 · Synthesize</div>
+        <div class="mt-1 text-[16px] font-bold text-[var(--text-heading)]">七段式知识卡</div>
+        <p class="mt-1.5 text-[14px] leading-[1.6] text-[var(--text-primary)] m-0">
+          写入 Notion 知识库，强制包含「核心观点、底层原理、借鉴经验、个人应用、最小实践、局限与风险、原始来源」七节。
+        </p>
+      </div>
+
+      <div class="p-4 rounded-[8px] border border-[var(--border-warm)] bg-[var(--surface-cream)]">
+        <div class="font-mono-meta text-[11px] text-[var(--accent)] font-medium uppercase">Step 04 · Practice &amp; Publish</div>
+        <div class="mt-1 text-[16px] font-bold text-[var(--text-heading)]">最小实践 + 公开沉淀</div>
+        <p class="mt-1.5 text-[14px] leading-[1.6] text-[var(--text-primary)] m-0">
+          用公开合成样例验证方法是否真有效，再将脱敏后的总结同步到 GitHub 与个人博客，形成可检索的长期复利。
+        </p>
+      </div>
+    </div>
+
+    <h2>防止系统本身变成目标</h2>
+    <p>
+      任何个人知识系统最大的风险，都是<strong>维护系统本身挤占了核心交付时间</strong>。所以我给自己设了三条红线：
+    </p>
+    <ol>
+      <li>不补历史欠账，不追求连续打卡——反馈质量才是目标，记录完整率不是。</li>
+      <li>每周最多深度处理 3 条高价值资料，其余直接降级为参考或删除。</li>
+      <li>新增任何一个系统模块前，必须先说清它服务的唯一目标，或者删掉两个旧模块。</li>
+    </ol>
+
+    <p>
+      想看更多具体实现细节？可以继续阅读
+      <a href="/posts/personal-learning-os-loop/">如何搭建「从 X 收藏到 GitHub 沉淀」的个人学习闭环</a>，或者直接复制
+      <a href="/templates/">七段式知识卡模板</a>。
+    </p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,89 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  variant?: 'inline' | 'card';
+}
+
+const { variant = 'inline' } = Astro.props;
+const rssUrl = `${SITE.url}/rss.xml`;
+---
+
+{variant === 'card' ? (
+  <div class="warm-card rounded-[12px] p-6 sm:p-7 my-8">
+    <p class="text-[16px] leading-[1.65] text-[var(--text-heading)] m-0 mb-2">
+      每周沉淀 <strong>1 篇可直接复用的 AI 工作流与工程实践</strong>，只写经过验证的流程、脚本与复盘规则。
+    </p>
+    <p class="text-[15px] font-bold text-[var(--text-heading)] m-0 mb-5">
+      目标：每周让自己的工程与学习系统变得更稳、更自动化 1%。
+    </p>
+
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <input
+        type="text"
+        readonly
+        value={rssUrl}
+        aria-label="RSS Feed URL"
+        class="rss-url-input flex-1 h-[48px] px-3.5 rounded-[10px] bg-[var(--bg-page)] border border-[var(--border-warm)] dark:border-[#34314A] text-[13px] font-mono-meta text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+      />
+      <button
+        type="button"
+        data-copy-rss={rssUrl}
+        class="btn-orange h-[48px] px-4 shrink-0 text-[14.5px]"
+      >
+        复制 RSS 订阅
+      </button>
+    </div>
+
+    <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--text-muted)]">
+      <span>支持 Follow / Reeder / NetNewsWire / Inoreader</span>
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="text-[var(--accent)] font-medium hover:underline">
+        或在 GitHub 关注 @PyCodeGuru →
+      </a>
+    </div>
+  </div>
+) : (
+  <div class="mt-4">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <input
+        type="text"
+        readonly
+        value={rssUrl}
+        aria-label="RSS Feed URL"
+        class="rss-url-input sm:w-[305px] h-[48px] px-3.5 rounded-[10px] bg-[var(--bg-page)] border border-[var(--border-input)] text-[13px] font-mono-meta text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+      />
+      <button
+        type="button"
+        data-copy-rss={rssUrl}
+        class="btn-orange h-[48px] px-5 shrink-0 text-[15px]"
+      >
+        复制 RSS 订阅
+      </button>
+      <span class="sm:ml-1.5 text-[14px] text-[var(--text-primary)] opacity-85 whitespace-nowrap">
+        无广告 · 纯实战沉淀
+      </span>
+    </div>
+  </div>
+)}
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-copy-rss]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        const url = btn.getAttribute('data-copy-rss');
+        const original = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(url);
+          btn.textContent = '已复制 RSS ✓';
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1800);
+        } catch {
+          window.open(url, '_blank');
+        }
+      });
+    });
+  })();
+</script>

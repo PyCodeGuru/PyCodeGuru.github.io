@@ -1,0 +1,431 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   Design Tokens — Directly modeled on jeffsu.org
+   ============================================================ */
+:root {
+  --bg-page: #ffffff;
+  --bg-warm-grad: linear-gradient(
+    161.15deg,
+    rgba(254, 252, 247, 0.55) 12.73%,
+    rgba(243, 227, 214, 0.42) 72.95%
+  );
+  --bg-warm-card: linear-gradient(
+    161.15deg,
+    rgba(254, 252, 247, 0.92) 10%,
+    rgba(243, 227, 214, 0.65) 95%
+  );
+  --surface-cream: #fefcf7;
+  --surface-hover: #f6ebe1;
+  --border-warm: #f3e3d6;
+  --border-divider: #e3e6e8;
+  --border-input: #2b2927;
+  --text-primary: #43403c;
+  --text-heading: #2e2b28;
+  --text-muted: #a6a29e;
+  --text-section-label: rgba(67, 64, 60, 0.4);
+  --pill-active-bg: #43403c;
+  --pill-active-text: #ffffff;
+  --pill-active-muted: rgba(255, 255, 255, 0.45);
+  --accent: #ff8906;
+  --accent-hover: #e87a00;
+  --accent-tint: rgba(255, 137, 6, 0.16);
+  --social-hover: #f0f1e8;
+  --shadow-1: 0px 8px 16px rgba(67, 64, 60, 0.08);
+  --shadow-1-hover: 0px 10px 24px rgba(67, 64, 60, 0.14);
+  --keycap-bg: rgba(167, 161, 158, 0.16);
+  --keycap-text: #8c8682;
+  --code-bg: #faf6f1;
+  --code-border: #f0e4d8;
+}
+
+.dark {
+  --bg-page: #0f0e17;
+  --bg-warm-grad: linear-gradient(161.15deg, #13121e 12.73%, #0b0a14 72.95%);
+  --bg-warm-card: linear-gradient(161.15deg, #191826 10%, #12111d 95%);
+  --surface-cream: #141320;
+  --surface-hover: #211f30;
+  --border-warm: #232133;
+  --border-divider: #232133;
+  --border-input: #44403c;
+  --text-primary: #a7a9be;
+  --text-heading: #fffffe;
+  --text-muted: #76788e;
+  --text-section-label: rgba(167, 169, 190, 0.45);
+  --pill-active-bg: #3d3c48;
+  --pill-active-text: #fffffe;
+  --pill-active-muted: rgba(255, 255, 255, 0.48);
+  --accent: #ff8906;
+  --accent-hover: #ffa033;
+  --accent-tint: rgba(255, 137, 6, 0.2);
+  --social-hover: #232133;
+  --shadow-1: 0px 8px 18px rgba(0, 0, 0, 0.32);
+  --shadow-1-hover: 0px 12px 26px rgba(0, 0, 0, 0.48);
+  --keycap-bg: rgba(167, 169, 190, 0.14);
+  --keycap-text: #9496ab;
+  --code-bg: #171624;
+  --code-border: #28263a;
+}
+
+/* ============================================================
+   Base Typography & Layout
+   ============================================================ */
+html {
+  font-family: 'Outfit', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.font-mono-meta {
+  font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.font-handwriting {
+  font-family: 'Nanum Pen Script', cursive;
+}
+
+/* ============================================================
+   Primary & Secondary Sidebar Surfaces
+   ============================================================ */
+.sidebar-surface {
+  background: var(--bg-warm-grad);
+  border: 1px solid var(--border-warm);
+}
+
+.secondary-sidebar-surface {
+  background: var(--bg-warm-grad);
+  border-right: 1px solid var(--border-warm);
+}
+
+.warm-card {
+  background: var(--bg-warm-card);
+  border: 1px solid var(--border-warm);
+  box-shadow: var(--shadow-1);
+}
+
+/* ============================================================
+   Editorial Prose Styling (660px max-width, 18px / 28px)
+   ============================================================ */
+.editorial-prose {
+  color: var(--text-primary);
+  font-size: 1.0625rem; /* 17px optimal for CJK + Latin mix, close to 18px */
+  line-height: 1.8;
+  font-weight: 450;
+}
+
+@media (min-width: 1024px) {
+  .editorial-prose {
+    font-size: 1.125rem; /* 18px exact match to jeffsu.org */
+    line-height: 1.75;
+  }
+}
+
+.editorial-prose h1 {
+  color: var(--text-heading);
+  font-size: 1.875rem;
+  line-height: 2.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .editorial-prose h1 {
+    font-size: 2.25rem; /* 36px */
+    line-height: 2.75rem;
+  }
+}
+
+.editorial-prose h2 {
+  color: var(--text-heading);
+  font-size: 1.5rem; /* 24px */
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .editorial-prose h2 {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+}
+
+.editorial-prose h3 {
+  color: var(--text-heading);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.editorial-prose p {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.editorial-prose a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.15s ease;
+}
+
+.editorial-prose a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.editorial-prose strong {
+  color: var(--text-heading);
+  font-weight: 700;
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+  margin-top: 0.75rem;
+  margin-bottom: 1.35rem;
+  padding-left: 1.4rem;
+}
+
+.editorial-prose ul {
+  list-style-type: disc;
+}
+
+.editorial-prose ol {
+  list-style-type: decimal;
+}
+
+.editorial-prose li {
+  margin-bottom: 0.55rem;
+  padding-left: 0.2rem;
+}
+
+.editorial-prose li::marker {
+  color: var(--text-muted);
+}
+
+.editorial-prose blockquote {
+  margin: 1.75rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-warm-grad);
+  border-radius: 0 8px 8px 0;
+  color: var(--text-primary);
+}
+
+.editorial-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.editorial-prose hr {
+  border: none;
+  border-top: 1px solid var(--border-divider);
+  margin: 2.5rem 0;
+}
+
+.editorial-prose :not(pre) > code {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 0.85em;
+  background-color: var(--code-bg);
+  border: 1px solid var(--code-border);
+  color: var(--text-heading);
+  padding: 0.15em 0.42em;
+  border-radius: 5px;
+}
+
+.editorial-prose pre {
+  position: relative;
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-warm);
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+}
+
+/* Shiki dual theme support */
+html.dark .astro-code,
+html.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: #161523 !important;
+}
+
+html:not(.dark) .astro-code {
+  background-color: #faf7f2 !important;
+}
+
+.editorial-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+
+.editorial-prose th,
+.editorial-prose td {
+  border: 1px solid var(--border-warm);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+}
+
+.editorial-prose th {
+  background: var(--bg-warm-grad);
+  color: var(--text-heading);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Homepage Signature Side-Gutter H2 (>= 1480px, exact jeffsu.org)
+   ============================================================ */
+.home-section-heading {
+  color: var(--text-heading);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  margin-top: 4rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .home-section-heading {
+    margin-top: 4.5rem;
+  }
+}
+
+@media (min-width: 1480px) {
+  .home-section-heading {
+    width: 8rem;
+    height: 0;
+    margin-left: -1.5rem;
+    margin-bottom: 0;
+    transform: translateX(-100%) translateY(0.25rem);
+    text-align: right;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+}
+
+/* ============================================================
+   Signature Dashed Leader-Line Directory Rows (jeffsu.org Contact)
+   ============================================================ */
+.leader-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.45rem 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.leader-row:hover .leader-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.leader-dots {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 1px dashed var(--text-muted);
+  opacity: 0.6;
+  transform: translateY(1px);
+}
+
+/* ============================================================
+   Orange Highlight Block (jeffsu.org /newsletter/ & /reviews/)
+   ============================================================ */
+.highlight-orange {
+  background-color: var(--accent-tint);
+  padding: 0.05em 0.28em;
+  border-radius: 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ============================================================
+   Buttons (exact jeffsu.org styling)
+   ============================================================ */
+.btn-outline-charcoal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.58rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-heading) !important;
+  background: transparent;
+  border: 1px solid var(--text-heading);
+  border-radius: 4px;
+  text-decoration: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-outline-charcoal:hover {
+  background-color: var(--text-heading);
+  color: var(--bg-page) !important;
+}
+
+.btn-orange {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.72rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff !important;
+  background-color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-orange:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-orange:active {
+  transform: translateY(1px);
+}
+
+/* Custom subtle scrollbars for sidebars */
+.thin-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(166, 162, 158, 0.28);
+  border-radius: 999px;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(166, 162, 158, 0.5);
+}
